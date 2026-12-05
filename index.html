@@ -762,7 +762,27 @@ function showClosedDetail(p) {
       <button class="secondary" id="editClosedBtn">Редактировать</button>
       <button class="danger" id="deleteClosedBtn">Удалить</button>
     </div>
+    <div class="btn-row" style="margin-top:10px;">
+      <button class="secondary" id="pay10Btn">Зарплата 10 числа</button>
+      <button class="secondary" id="payEndBtn">Зарплата в конце месяца</button>
+    </div>
+    <div id="paymentInfo" style="margin-top:12px;"></div>
   `;
+
+  function updatePaymentInfo() {
+    const pay10 = p.pay10 || 0;
+    const payEnd = p.payEnd || 0;
+    const paid = pay10 + payEnd;
+    const diff = paid - m.net;
+    const info = document.getElementById('paymentInfo');
+    info.innerHTML = `
+      <div class="summary-line"><span>Выплачено 10 числа</span><span>${money(pay10)} €</span></div>
+      <div class="summary-line"><span>Выплачено в конце месяца</span><span>${money(payEnd)} €</span></div>
+      <div class="summary-line"><span>Всего выплачено</span><span>${money(paid)} €</span></div>
+      <div class="summary-line"><span>${diff >= 0 ? 'Переплата' : 'Недоплата'}</span><span class="${diff >= 0 ? 'positive' : 'negative'}">${money(Math.abs(diff))} €</span></div>
+    `;
+  }
+  updatePaymentInfo();
 
   document.getElementById('closedReportBtn').onclick = () => generateReport(st, m);
   document.getElementById('editClosedBtn').onclick = () => editClosedPeriod(p);
@@ -774,6 +794,22 @@ function showClosedDetail(p) {
     document.getElementById('backToList').classList.add('hidden');
     document.getElementById('closedList').classList.remove('hidden');
     renderClosedList();
+  };
+  document.getElementById('pay10Btn').onclick = () => {
+    const val = prompt('Сумма зарплаты 10 числа (€):', p.pay10 || '');
+    if (val !== null && val !== '') {
+      p.pay10 = Number(val) || 0;
+      save();
+      updatePaymentInfo();
+    }
+  };
+  document.getElementById('payEndBtn').onclick = () => {
+    const val = prompt('Сумма зарплаты в конце месяца (€):', p.payEnd || '');
+    if (val !== null && val !== '') {
+      p.payEnd = Number(val) || 0;
+      save();
+      updatePaymentInfo();
+    }
   };
 }
 
