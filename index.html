@@ -1,0 +1,863 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Зарплата Car Transporter</title>
+<style>
+  :root {
+    --bg: #0f1419;
+    --card: #1a2332;
+    --text: #e8eef5;
+    --muted: #8b9bb4;
+    --border: #2a3a50;
+    --green: #22c55e;
+    --yellow: #eab308;
+    --red: #ef4444;
+    --accent: #3b82f6;
+    --accent2: #8b5cf6;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    padding: 12px;
+    padding-bottom: 40px;
+    font-size: 15px;
+  }
+  h1 { font-size: 1.4rem; text-align: center; margin: 8px 0 16px; }
+  .card {
+    background: var(--card);
+    border-radius: 16px;
+    padding: 16px;
+    margin-bottom: 14px;
+    border: 1px solid var(--border);
+  }
+  .card h2 {
+    font-size: 1.05rem;
+    margin-bottom: 12px;
+    color: #93c5fd;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+  label { display: block; font-size: 0.75rem; color: var(--muted); margin: 10px 0 4px; text-transform: uppercase; letter-spacing: 0.4px; }
+  input, select, textarea {
+    width: 100%;
+    background: #0d1520;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 12px;
+    color: var(--text);
+    font-size: 1rem;
+    outline: none;
+  }
+  input:focus, textarea:focus { border-color: var(--accent); }
+  .row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  button {
+    background: var(--accent);
+    color: white;
+    border: none;
+    border-radius: 10px;
+    padding: 12px 16px;
+    font-size: 0.95rem;
+    font-weight: 600;
+    cursor: pointer;
+  }
+  button.secondary { background: #334155; }
+  button.danger { background: var(--red); }
+  button.green { background: var(--green); color: #052e16; }
+  button.yellow { background: var(--yellow); color: #422006; }
+  button:active { transform: scale(0.97); }
+  .btn-row { display: flex; gap: 8px; margin-top: 10px; flex-wrap: wrap; }
+  .counter {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    background: #0d1520;
+    border-radius: 12px;
+    padding: 8px 12px;
+    margin: 6px 0;
+  }
+  .counter span { font-weight: 700; font-size: 1.2rem; }
+  .small-btn { padding: 8px 14px; font-size: 1.1rem; border-radius: 8px; }
+  .item {
+    background: #0d1520;
+    border-radius: 12px;
+    padding: 12px;
+    margin-top: 8px;
+    border-left: 3px solid var(--accent);
+  }
+  .item.expense { border-left-color: var(--yellow); margin-left: 12px; }
+  .item.deduction { border-left-color: var(--red); }
+  .item-header { display: flex; justify-content: space-between; align-items: center; }
+  .summary {
+    background: linear-gradient(135deg, #1e3a5f, #1a2332);
+    border: 1px solid #3b82f6;
+  }
+  .summary .big {
+    font-size: 1.8rem;
+    font-weight: 800;
+    color: #4ade80;
+    text-align: center;
+    margin: 8px 0;
+  }
+  .summary-line {
+    display: flex;
+    justify-content: space-between;
+    padding: 6px 0;
+    border-bottom: 1px solid rgba(255,255,255,0.08);
+    font-size: 0.95rem;
+  }
+  .summary-line:last-child { border: none; font-weight: 700; font-size: 1.05rem; }
+  .positive { color: var(--green); }
+  .negative { color: var(--red); }
+  .muted { color: var(--muted); font-size: 0.85rem; }
+  .nonworking-list { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+  .nw-tag {
+    background: #334155;
+    padding: 4px 10px;
+    border-radius: 20px;
+    font-size: 0.85rem;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .nw-tag button { background: none; color: #f87171; padding: 0 4px; font-size: 1rem; }
+  .closed-item {
+    background: #0d1520;
+    border-radius: 12px;
+    padding: 14px;
+    margin-top: 8px;
+    cursor: pointer;
+    border-left: 3px solid #64748b;
+  }
+  .closed-item:active { background: #15202b; }
+  .tabs { display: flex; gap: 8px; margin-bottom: 12px; }
+  .tabs button { flex: 1; }
+  .tabs button.active { background: var(--accent2); }
+  .hidden { display: none; }
+</style>
+</head>
+<body>
+<h1>Зарплата Car Transporter</h1>
+
+<div class="tabs">
+  <button id="tabActive" class="active">Активный период</button>
+  <button id="tabClosed" class="secondary">Закрытые периоды</button>
+</div>
+
+<div id="activeView">
+  <div class="card summary" id="summaryCard">
+    <div class="big" id="finalAmount">0 €</div>
+    <div class="muted" style="text-align:center; margin-bottom:10px;">к получению на сегодня</div>
+    <div id="summaryLines"></div>
+  </div>
+
+  <div class="card">
+    <h2>Период</h2>
+    <div class="row">
+      <div>
+        <label>Дата начала</label>
+        <input type="date" id="startDate">
+      </div>
+      <div>
+        <label>Одометр начало</label>
+        <input type="number" id="odometerStart" placeholder="км">
+      </div>
+    </div>
+    <div class="row">
+      <div>
+        <label>Номер машины</label>
+        <input type="text" id="vehicle" placeholder="напр. АА1234ВВ">
+      </div>
+      <div>
+        <label>Номер прицепа</label>
+        <input type="text" id="trailer" placeholder="напр. АА5678ВВ">
+      </div>
+    </div>
+    <label>Ставка за рабочий день (€)</label>
+    <input type="number" id="dailyRate" value="90" step="1">
+    <div class="row" style="margin-top:10px;">
+      <div>
+        <label>Дата окончания (необяз.)</label>
+        <input type="date" id="endDate">
+      </div>
+      <div>
+        <label>Одометр конец</label>
+        <input type="number" id="odometerEnd" placeholder="км">
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>Рабочие дни <span class="muted" id="daysInfo"></span></h2>
+    <div class="btn-row">
+      <button id="addNonWorking">+ Нерабочий день</button>
+    </div>
+    <div id="nonWorkingContainer" class="nonworking-list"></div>
+  </div>
+
+  <div class="card">
+    <h2>ЦМР</h2>
+    <div class="counter">
+      <div>ЦМР по 30 € <span id="cmr30count">0</span> шт.</div>
+      <div>
+        <button class="small-btn" id="cmr30minus">−</button>
+        <button class="small-btn green" id="cmr30plus">+</button>
+      </div>
+    </div>
+    <div class="counter">
+      <div>ЦМР по 10 € <span id="cmr10count">0</span> шт.</div>
+      <div>
+        <button class="small-btn" id="cmr10minus">−</button>
+        <button class="small-btn yellow" id="cmr10plus">+</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>Авансы <button class="small-btn" id="addAdvance" style="padding:6px 12px; font-size:0.85rem;">+ Аванс</button></h2>
+    <div id="advancesList"></div>
+  </div>
+
+  <div class="card">
+    <h2>Вычеты <button class="small-btn danger" id="addDeduction" style="padding:6px 12px; font-size:0.85rem;">+ Вычет</button></h2>
+    <div id="deductionsList"></div>
+  </div>
+
+  <div class="card">
+    <h2>Отчёт</h2>
+    <div id="fullReport"></div>
+    <div class="btn-row">
+      <button class="green" id="reportBtn">Отчёт для шефа</button>
+      <button class="green" id="closePeriodBtn">Закрыть период</button>
+      <button class="secondary" id="resetBtn">Сбросить всё</button>
+    </div>
+  </div>
+</div>
+
+<div id="closedView" class="hidden">
+  <div class="card">
+    <h2>Закрытые периоды</h2>
+    <div id="closedList"></div>
+    <div id="closedDetail" class="hidden" style="margin-top:16px;"></div>
+    <button class="secondary back-btn hidden" id="backToList" style="margin-top:12px;">← К списку</button>
+  </div>
+</div>
+
+<script>
+const STORAGE_KEY = 'salary_tracker_v2';
+
+function defaultActive() {
+  return {
+    startDate: '',
+    endDate: '',
+    odometerStart: '',
+    odometerEnd: '',
+    vehicle: '',
+    trailer: '',
+    dailyRate: 90,
+    nonWorkingDays: [],
+    cmr30: 0,
+    cmr10: 0,
+    advances: [],
+    deductions: []
+  };
+}
+
+let data = {
+  active: defaultActive(),
+  closed: []
+};
+
+let state = data.active;
+let viewingClosed = null;
+
+function uid() { return Date.now().toString(36) + Math.random().toString(36).slice(2,7); }
+
+function formatDate(iso) {
+  if (!iso) return '—';
+  const [y, m, d] = iso.split('-');
+  return `${d}.${m}.${y}`;
+}
+
+function parseUserDate(str) {
+  if (!str) return '';
+  const parts = str.trim().split(/[.\-\/]/);
+  if (parts.length !== 3) return '';
+  let [d, m, y] = parts;
+  if (y.length === 2) y = '20' + y;
+  if (d.length === 1) d = '0' + d;
+  if (m.length === 1) m = '0' + m;
+  if (!/^\d{4}$/.test(y) || !/^\d{2}$/.test(m) || !/^\d{2}$/.test(d)) return '';
+  return `${y}-${m}-${d}`;
+}
+
+function todayUserFormat() {
+  const now = new Date();
+  const d = String(now.getDate()).padStart(2, '0');
+  const m = String(now.getMonth() + 1).padStart(2, '0');
+  const y = now.getFullYear();
+  return `${d}.${m}.${y}`;
+}
+
+function load() {
+  const s = localStorage.getItem(STORAGE_KEY);
+  if (s) {
+    try {
+      const parsed = JSON.parse(s);
+      if (parsed.active) data = parsed;
+      else {
+        data.active = { ...defaultActive(), ...parsed };
+      }
+    } catch(e) {}
+  }
+  state = data.active;
+  applyToForm();
+  render();
+}
+
+function save() {
+  localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
+}
+
+function applyToForm() {
+  if (viewingClosed) return;
+  document.getElementById('startDate').value = state.startDate || '';
+  document.getElementById('endDate').value = state.endDate || '';
+  document.getElementById('odometerStart').value = state.odometerStart || '';
+  document.getElementById('odometerEnd').value = state.odometerEnd || '';
+  document.getElementById('vehicle').value = state.vehicle || '';
+  document.getElementById('trailer').value = state.trailer || '';
+  document.getElementById('dailyRate').value = state.dailyRate || 90;
+}
+
+function readForm() {
+  if (viewingClosed) return;
+  state.startDate = document.getElementById('startDate').value;
+  state.endDate = document.getElementById('endDate').value;
+  state.odometerStart = document.getElementById('odometerStart').value;
+  state.odometerEnd = document.getElementById('odometerEnd').value;
+  state.vehicle = document.getElementById('vehicle').value;
+  state.trailer = document.getElementById('trailer').value;
+  state.dailyRate = parseFloat(document.getElementById('dailyRate').value) || 0;
+}
+
+function dateToStr(d) {
+  return d.toISOString().slice(0,10);
+}
+
+function parseDate(s) {
+  if (!s) return null;
+  const [y,m,d] = s.split('-').map(Number);
+  return new Date(y, m-1, d);
+}
+
+function calcWorkingDays(st = state) {
+  if (!st.startDate) return { calendar: 0, working: 0, nonWorking: 0 };
+  const start = parseDate(st.startDate);
+  let end = st.endDate ? parseDate(st.endDate) : new Date();
+  end.setHours(0,0,0,0);
+  if (end < start) end = start;
+
+  let calendar = 0;
+  let nonWorking = 0;
+  const nwSet = new Set(st.nonWorkingDays || []);
+
+  for (let d = new Date(start); d <= end; d.setDate(d.getDate()+1)) {
+    calendar++;
+    const ds = dateToStr(d);
+    if (nwSet.has(ds)) nonWorking++;
+  }
+  return { calendar, working: calendar - nonWorking, nonWorking };
+}
+
+function calcMoney(st = state) {
+  const days = calcWorkingDays(st);
+  const rate = st.dailyRate || 0;
+  const daysMoney = days.working * rate;
+  const cmrMoney = (st.cmr30 || 0) * 30 + (st.cmr10 || 0) * 10;
+  const gross = daysMoney + cmrMoney;
+
+  let advancesReceived = 0;
+  let advancesSpent = 0;
+  (st.advances || []).forEach(a => {
+    advancesReceived += Number(a.amount) || 0;
+    (a.expenses || []).forEach(e => advancesSpent += Number(e.amount) || 0);
+  });
+  const advancesLeft = advancesReceived - advancesSpent;
+
+  let otherDeductions = 0;
+  (st.deductions || []).forEach(d => otherDeductions += Number(d.amount) || 0);
+
+  const totalDeductions = advancesLeft + otherDeductions;
+  const net = gross - totalDeductions;
+
+  let km = null;
+  if (st.odometerStart && st.odometerEnd) {
+    km = Number(st.odometerEnd) - Number(st.odometerStart);
+  }
+
+  return { days, daysMoney, cmrMoney, gross, advancesReceived, advancesSpent, advancesLeft, otherDeductions, totalDeductions, net, km };
+}
+
+function render() {
+  if (viewingClosed) return;
+
+  const m = calcMoney();
+
+  document.getElementById('finalAmount').textContent = m.net.toFixed(0) + ' €';
+  const lines = document.getElementById('summaryLines');
+  lines.innerHTML = `
+    <div class="summary-line"><span>Рабочих дней</span><span>${m.days.working}</span></div>
+    <div class="summary-line"><span>За дни</span><span class="positive">${m.daysMoney.toFixed(0)} €</span></div>
+    <div class="summary-line"><span>ЦМР</span><span class="positive">${m.cmrMoney.toFixed(0)} €</span></div>
+    <div class="summary-line"><span>Начислено</span><span>${m.gross.toFixed(0)} €</span></div>
+    <div class="summary-line"><span>Авансы получено</span><span>${m.advancesReceived.toFixed(0)} €</span></div>
+    <div class="summary-line"><span>Потрачено из авансов</span><span>${m.advancesSpent.toFixed(0)} €</span></div>
+    <div class="summary-line"><span>Остаток аванса (вычет)</span><span class="negative">${m.advancesLeft.toFixed(0)} €</span></div>
+    <div class="summary-line"><span>Другие вычеты</span><span class="negative">${m.otherDeductions.toFixed(0)} €</span></div>
+    <div class="summary-line"><span>К получению</span><span class="positive">${m.net.toFixed(0)} €</span></div>
+    ${m.km !== null ? `<div class="summary-line"><span>Пробег</span><span>${m.km} км</span></div>` : ''}
+  `;
+
+  document.getElementById('daysInfo').textContent = `${m.days.working} раб. / ${m.days.calendar} календ.`;
+
+  const nwCont = document.getElementById('nonWorkingContainer');
+  nwCont.innerHTML = '';
+  (state.nonWorkingDays || []).sort().forEach(d => {
+    const tag = document.createElement('div');
+    tag.className = 'nw-tag';
+    tag.innerHTML = `${formatDate(d)} <button data-date="${d}">×</button>`;
+    nwCont.appendChild(tag);
+  });
+  nwCont.querySelectorAll('button').forEach(btn => {
+    btn.onclick = () => {
+      state.nonWorkingDays = state.nonWorkingDays.filter(x => x !== btn.dataset.date);
+      save(); render();
+    };
+  });
+
+  document.getElementById('cmr30count').textContent = state.cmr30;
+  document.getElementById('cmr10count').textContent = state.cmr10;
+
+  const advList = document.getElementById('advancesList');
+  advList.innerHTML = '';
+  (state.advances || []).forEach(a => {
+    const spent = (a.expenses||[]).reduce((s,e)=>s+Number(e.amount||0),0);
+    const left = Number(a.amount||0) - spent;
+    const div = document.createElement('div');
+    div.className = 'item';
+    div.innerHTML = `
+      <div class="item-header">
+        <div><b>${formatDate(a.date)}</b> — ${a.amount} € <span class="muted">(остаток ${left} €)</span></div>
+        <div>
+          <button class="small-btn secondary" data-edit-adv="${a.id}">✎</button>
+          <button class="small-btn danger" data-id="${a.id}">×</button>
+        </div>
+      </div>
+      <div class="btn-row" style="margin-top:6px;">
+        <button class="small-btn secondary" data-add-exp="${a.id}">+ расход</button>
+      </div>
+      <div id="exp-${a.id}"></div>
+    `;
+    advList.appendChild(div);
+
+    const expCont = div.querySelector(`#exp-${a.id}`);
+    (a.expenses||[]).forEach(e => {
+      const ed = document.createElement('div');
+      ed.className = 'item expense';
+      ed.innerHTML = `
+        <div class="item-header">
+          <div>${formatDate(e.date)} — ${e.amount} € <span class="muted">${e.note||''}</span></div>
+          <div>
+            <button class="small-btn secondary" data-edit-exp="${a.id}" data-eid="${e.id}">✎</button>
+            <button class="small-btn danger" data-exp="${a.id}" data-eid="${e.id}">×</button>
+          </div>
+        </div>
+      `;
+      expCont.appendChild(ed);
+    });
+  });
+
+  const dedList = document.getElementById('deductionsList');
+  dedList.innerHTML = '';
+  (state.deductions || []).forEach(d => {
+    const div = document.createElement('div');
+    div.className = 'item deduction';
+    div.innerHTML = `
+      <div class="item-header">
+        <div>${formatDate(d.date)} — ${d.amount} € <span class="muted">${d.note||''}</span></div>
+        <div>
+          <button class="small-btn secondary" data-edit-ded="${d.id}">✎</button>
+          <button class="small-btn danger" data-id="${d.id}">×</button>
+        </div>
+      </div>
+    `;
+    dedList.appendChild(div);
+  });
+
+  const report = document.getElementById('fullReport');
+  report.innerHTML = `
+    <div class="summary-line"><span>Машина / Прицеп</span><span>${state.vehicle || '—'} / ${state.trailer || '—'}</span></div>
+    <div class="summary-line"><span>Период</span><span>${formatDate(state.startDate)} — ${state.endDate ? formatDate(state.endDate) : 'сегодня'}</span></div>
+    <div class="summary-line"><span>Календарных дней</span><span>${m.days.calendar}</span></div>
+    <div class="summary-line"><span>Нерабочих дней</span><span>${m.days.nonWorking}</span></div>
+    <div class="summary-line"><span>Рабочих дней</span><span>${m.days.working}</span></div>
+    <div class="summary-line"><span>Ставка</span><span>${state.dailyRate} €</span></div>
+    <div class="summary-line"><span>За дни</span><span>${m.daysMoney} €</span></div>
+    <div class="summary-line"><span>ЦМР 30€ × ${state.cmr30}</span><span>${state.cmr30*30} €</span></div>
+    <div class="summary-line"><span>ЦМР 10€ × ${state.cmr10}</span><span>${state.cmr10*10} €</span></div>
+    <div class="summary-line"><span>Итого начислено</span><span class="positive">${m.gross} €</span></div>
+    <div class="summary-line"><span>Авансы получено</span><span>${m.advancesReceived} €</span></div>
+    <div class="summary-line"><span>Потрачено из авансов</span><span>${m.advancesSpent} €</span></div>
+    <div class="summary-line"><span>Не списано (вычет)</span><span class="negative">${m.advancesLeft} €</span></div>
+    <div class="summary-line"><span>Прочие вычеты</span><span class="negative">${m.otherDeductions} €</span></div>
+    <div class="summary-line"><span>Итого к получению</span><span class="positive">${m.net.toFixed(0)} €</span></div>
+    ${m.km !== null ? `<div class="summary-line"><span>Пробег</span><span>${m.km} км</span></div>` : '<div class="summary-line"><span>Пробег</span><span class="muted">введи одометр конец</span></div>'}
+  `;
+
+  document.querySelectorAll('[data-id]').forEach(btn => {
+    if (btn.closest('#advancesList')) {
+      btn.onclick = () => {
+        state.advances = state.advances.filter(x => x.id !== btn.dataset.id);
+        save(); render();
+      };
+    } else if (btn.closest('#deductionsList')) {
+      btn.onclick = () => {
+        state.deductions = state.deductions.filter(x => x.id !== btn.dataset.id);
+        save(); render();
+      };
+    }
+  });
+  document.querySelectorAll('[data-edit-adv]').forEach(btn => {
+    btn.onclick = () => editAdvance(btn.dataset.editAdv);
+  });
+  document.querySelectorAll('[data-edit-exp]').forEach(btn => {
+    btn.onclick = () => editExpense(btn.dataset.editExp, btn.dataset.eid);
+  });
+  document.querySelectorAll('[data-edit-ded]').forEach(btn => {
+    btn.onclick = () => editDeduction(btn.dataset.editDed);
+  });
+  document.querySelectorAll('[data-add-exp]').forEach(btn => {
+    btn.onclick = () => addExpense(btn.dataset.addExp);
+  });
+  document.querySelectorAll('[data-exp]').forEach(btn => {
+    btn.onclick = () => {
+      const adv = state.advances.find(a => a.id === btn.dataset.exp);
+      if (adv) adv.expenses = (adv.expenses||[]).filter(e => e.id !== btn.dataset.eid);
+      save(); render();
+    };
+  });
+}
+
+function editAdvance(id) {
+  const adv = state.advances.find(a => a.id === id);
+  if (!adv) return;
+  const dateInput = prompt('Дата аванса (дд.мм.гггг):', formatDate(adv.date));
+  const date = parseUserDate(dateInput);
+  const amount = prompt('Сумма аванса (€):', adv.amount);
+  if (date && amount) {
+    adv.date = date;
+    adv.amount = Number(amount);
+    save(); render();
+  } else if (dateInput && !date) {
+    alert('Неверный формат даты. Вводи в виде 05.12.2026');
+  }
+}
+
+function editExpense(advId, expId) {
+  const adv = state.advances.find(a => a.id === advId);
+  if (!adv) return;
+  const exp = (adv.expenses || []).find(e => e.id === expId);
+  if (!exp) return;
+  const dateInput = prompt('Дата расхода (дд.мм.гггг):', formatDate(exp.date));
+  const date = parseUserDate(dateInput);
+  const amount = prompt('Сумма расхода (€):', exp.amount);
+  const note = prompt('На что (необяз.):', exp.note || '') || '';
+  if (date && amount) {
+    exp.date = date;
+    exp.amount = Number(amount);
+    exp.note = note;
+    save(); render();
+  } else if (dateInput && !date) {
+    alert('Неверный формат даты. Вводи в виде 05.12.2026');
+  }
+}
+
+function editDeduction(id) {
+  const ded = state.deductions.find(d => d.id === id);
+  if (!ded) return;
+  const dateInput = prompt('Дата вычета (дд.мм.гггг):', formatDate(ded.date));
+  const date = parseUserDate(dateInput);
+  const amount = prompt('Сумма вычета (€):', ded.amount);
+  const note = prompt('Причина (необяз.):', ded.note || '') || '';
+  if (date && amount) {
+    ded.date = date;
+    ded.amount = Number(amount);
+    ded.note = note;
+    save(); render();
+  } else if (dateInput && !date) {
+    alert('Неверный формат даты. Вводи в виде 05.12.2026');
+  }
+}
+
+function generateReport() {
+  const m = calcMoney();
+  const today = formatDate(new Date().toISOString().slice(0,10));
+
+  let advancesHtml = '';
+  (state.advances || []).forEach(a => {
+    const spent = (a.expenses||[]).reduce((s,e)=>s+Number(e.amount||0),0);
+    const left = Number(a.amount||0) - spent;
+    advancesHtml += `<tr><td>${formatDate(a.date)}</td><td>${a.amount} €</td><td>${spent} €</td><td>${left} €</td></tr>`;
+    (a.expenses||[]).forEach(e => {
+      advancesHtml += `<tr style="font-size:0.9em; color:#555;"><td colspan="4" style="padding-left:20px;">↳ ${formatDate(e.date)} — ${e.amount} € ${e.note ? '('+e.note+')' : ''}</td></tr>`;
+    });
+  });
+
+  const html = `
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<title>Отчёт по авансам</title>
+<style>
+  body { font-family: Arial, sans-serif; padding: 30px; color: #111; max-width: 700px; margin: 0 auto; }
+  h1 { font-size: 22px; margin-bottom: 5px; }
+  .sub { color: #555; margin-bottom: 20px; }
+  table { width: 100%; border-collapse: collapse; margin: 15px 0; }
+  th, td { border: 1px solid #ccc; padding: 8px 10px; text-align: left; }
+  th { background: #f5f5f5; }
+  .big { font-size: 20px; font-weight: bold; margin: 15px 0; }
+  .section { margin-top: 25px; }
+  @media print { body { padding: 15px; } }
+</style>
+</head>
+<body>
+  <h1>Отчёт по авансам и зарплате</h1>
+  <div class="sub">На ${today}<br>Машина: ${state.vehicle || '—'} / Прицеп: ${state.trailer || '—'}</div>
+
+  <div class="section">
+    <strong>Период:</strong> ${formatDate(state.startDate)} — ${state.endDate ? formatDate(state.endDate) : 'по настоящее время'}<br>
+    <strong>Рабочих дней:</strong> ${m.days.working} (из ${m.days.calendar} календарных)
+  </div>
+
+  <div class="section">
+    <h2 style="font-size:18px;">Авансы</h2>
+    <table>
+      <thead>
+        <tr><th>Дата</th><th>Получено</th><th>Потрачено</th><th>Остаток</th></tr>
+      </thead>
+      <tbody>
+        ${advancesHtml || '<tr><td colspan="4">Авансов не было</td></tr>'}
+      </tbody>
+    </table>
+    <div class="big">Итого получено авансов: ${m.advancesReceived} €</div>
+    <div class="big">Итого потрачено из авансов: ${m.advancesSpent} €</div>
+    <div class="big" style="color:#c00;">Остаток аванса (не списано): ${m.advancesLeft} €</div>
+  </div>
+
+  <div class="section">
+    <h2 style="font-size:18px;">Зарплата</h2>
+    <div>За дни: ${m.daysMoney} €</div>
+    <div>ЦМР: ${m.cmrMoney} €</div>
+    <div>Начислено всего: ${m.gross} €</div>
+    <div>Прочие вычеты: ${m.otherDeductions} €</div>
+    <div class="big">К получению: ${m.net.toFixed(0)} €</div>
+  </div>
+
+  <p style="margin-top:40px; color:#777; font-size:12px;">Отчёт сформирован автоматически из программы учёта зарплаты.</p>
+</body>
+</html>`;
+
+  const win = window.open('', '_blank');
+  win.document.write(html);
+  win.document.close();
+}
+
+function renderClosedList() {
+  const list = document.getElementById('closedList');
+  list.innerHTML = '';
+  if (data.closed.length === 0) {
+    list.innerHTML = '<div class="muted" style="text-align:center; padding:20px;">Пока нет закрытых периодов</div>';
+    return;
+  }
+  data.closed.slice().reverse().forEach(p => {
+    const m = p.summary;
+    const div = document.createElement('div');
+    div.className = 'closed-item';
+    div.innerHTML = `
+      <div><b>${formatDate(p.snapshot.startDate)} — ${formatDate(p.snapshot.endDate)}</b></div>
+      <div class="muted">${p.snapshot.vehicle || '—'} / ${p.snapshot.trailer || '—'}</div>
+      <div style="margin-top:6px;">К получению: <b class="positive">${m.net.toFixed(0)} €</b> · Дней: ${m.days.working} · Авансы: ${m.advancesReceived} €</div>
+    `;
+    div.onclick = () => showClosedDetail(p);
+    list.appendChild(div);
+  });
+}
+
+function showClosedDetail(p) {
+  viewingClosed = p;
+  document.getElementById('closedList').classList.add('hidden');
+  const detail = document.getElementById('closedDetail');
+  detail.classList.remove('hidden');
+  document.getElementById('backToList').classList.remove('hidden');
+
+  const st = p.snapshot;
+  const m = p.summary;
+  detail.innerHTML = `
+    <div class="summary-line"><span>Машина / Прицеп</span><span>${st.vehicle || '—'} / ${st.trailer || '—'}</span></div>
+    <div class="summary-line"><span>Период</span><span>${formatDate(st.startDate)} — ${formatDate(st.endDate)}</span></div>
+    <div class="summary-line"><span>Закрыт</span><span>${formatDate(p.closedAt)}</span></div>
+    <div class="summary-line"><span>Календарных дней</span><span>${m.days.calendar}</span></div>
+    <div class="summary-line"><span>Нерабочих дней</span><span>${m.days.nonWorking}</span></div>
+    <div class="summary-line"><span>Рабочих дней</span><span>${m.days.working}</span></div>
+    <div class="summary-line"><span>Ставка</span><span>${st.dailyRate} €</span></div>
+    <div class="summary-line"><span>За дни</span><span>${m.daysMoney} €</span></div>
+    <div class="summary-line"><span>ЦМР 30€ × ${st.cmr30}</span><span>${st.cmr30*30} €</span></div>
+    <div class="summary-line"><span>ЦМР 10€ × ${st.cmr10}</span><span>${st.cmr10*10} €</span></div>
+    <div class="summary-line"><span>Итого начислено</span><span class="positive">${m.gross} €</span></div>
+    <div class="summary-line"><span>Авансы получено</span><span>${m.advancesReceived} €</span></div>
+    <div class="summary-line"><span>Потрачено из авансов</span><span>${m.advancesSpent} €</span></div>
+    <div class="summary-line"><span>Не списано (вычет)</span><span class="negative">${m.advancesLeft} €</span></div>
+    <div class="summary-line"><span>Прочие вычеты</span><span class="negative">${m.otherDeductions} €</span></div>
+    <div class="summary-line"><span>Итого к получению</span><span class="positive">${m.net.toFixed(0)} €</span></div>
+    ${m.km !== null ? `<div class="summary-line"><span>Пробег</span><span>${m.km} км</span></div>` : ''}
+  `;
+}
+
+// Events
+document.querySelectorAll('#startDate, #endDate, #odometerStart, #odometerEnd, #vehicle, #trailer, #dailyRate').forEach(el => {
+  el.addEventListener('change', () => { readForm(); save(); render(); });
+  el.addEventListener('input', () => { readForm(); save(); render(); });
+});
+
+document.getElementById('cmr30plus').onclick = () => { state.cmr30++; save(); render(); };
+document.getElementById('cmr30minus').onclick = () => { if(state.cmr30>0) state.cmr30--; save(); render(); };
+document.getElementById('cmr10plus').onclick = () => { state.cmr10++; save(); render(); };
+document.getElementById('cmr10minus').onclick = () => { if(state.cmr10>0) state.cmr10--; save(); render(); };
+
+document.getElementById('addNonWorking').onclick = () => {
+  const d = prompt('Дата нерабочего дня (дд.мм.гггг):', todayUserFormat());
+  const iso = parseUserDate(d);
+  if (iso) {
+    if (!state.nonWorkingDays.includes(iso)) state.nonWorkingDays.push(iso);
+    save(); render();
+  } else if (d) {
+    alert('Неверный формат даты. Вводи в виде 05.12.2026');
+  }
+};
+
+document.getElementById('addAdvance').onclick = () => {
+  const dateInput = prompt('Дата аванса (дд.мм.гггг):', todayUserFormat());
+  const date = parseUserDate(dateInput);
+  const amount = prompt('Сумма аванса (€):');
+  if (date && amount) {
+    state.advances.push({ id: uid(), date, amount: Number(amount), expenses: [] });
+    save(); render();
+  } else if (dateInput && !date) {
+    alert('Неверный формат даты. Вводи в виде 05.12.2026');
+  }
+};
+
+function addExpense(advId) {
+  const dateInput = prompt('Дата расхода (дд.мм.гггг):', todayUserFormat());
+  const date = parseUserDate(dateInput);
+  const amount = prompt('Сумма расхода (€):');
+  const note = prompt('На что (необяз.):') || '';
+  if (date && amount) {
+    const adv = state.advances.find(a => a.id === advId);
+    if (adv) {
+      if (!adv.expenses) adv.expenses = [];
+      adv.expenses.push({ id: uid(), date, amount: Number(amount), note });
+      save(); render();
+    }
+  } else if (dateInput && !date) {
+    alert('Неверный формат даты. Вводи в виде 05.12.2026');
+  }
+}
+
+document.getElementById('addDeduction').onclick = () => {
+  const dateInput = prompt('Дата вычета (дд.мм.гггг):', todayUserFormat());
+  const date = parseUserDate(dateInput);
+  const amount = prompt('Сумма вычета (€):');
+  const note = prompt('Причина (необяз.):') || '';
+  if (date && amount) {
+    state.deductions.push({ id: uid(), date, amount: Number(amount), note });
+    save(); render();
+  } else if (dateInput && !date) {
+    alert('Неверный формат даты. Вводи в виде 05.12.2026');
+  }
+};
+
+document.getElementById('resetBtn').onclick = () => {
+  if (confirm('Точно сбросить все данные текущего периода?')) {
+    data.active = defaultActive();
+    state = data.active;
+    save(); applyToForm(); render();
+  }
+};
+
+document.getElementById('closePeriodBtn').onclick = () => {
+  if (!state.startDate) {
+    alert('Сначала укажи дату начала периода');
+    return;
+  }
+  if (!confirm('Закрыть текущий период и сохранить его в архив? После этого начнётся новый период.')) return;
+
+  const summary = calcMoney();
+  const snapshot = JSON.parse(JSON.stringify(state));
+  data.closed.push({
+    id: uid(),
+    closedAt: new Date().toISOString().slice(0,10),
+    snapshot,
+    summary
+  });
+
+  data.active = defaultActive();
+  state = data.active;
+  save();
+  applyToForm();
+  render();
+  alert('Период закрыт и сохранён в архиве');
+};
+
+document.getElementById('reportBtn').onclick = generateReport;
+
+document.getElementById('tabActive').onclick = () => {
+  viewingClosed = null;
+  document.getElementById('activeView').classList.remove('hidden');
+  document.getElementById('closedView').classList.add('hidden');
+  document.getElementById('tabActive').classList.add('active');
+  document.getElementById('tabClosed').classList.remove('active');
+  applyToForm();
+  render();
+};
+
+document.getElementById('tabClosed').onclick = () => {
+  document.getElementById('activeView').classList.add('hidden');
+  document.getElementById('closedView').classList.remove('hidden');
+  document.getElementById('tabClosed').classList.add('active');
+  document.getElementById('tabActive').classList.remove('active');
+  document.getElementById('closedDetail').classList.add('hidden');
+  document.getElementById('backToList').classList.add('hidden');
+  document.getElementById('closedList').classList.remove('hidden');
+  renderClosedList();
+};
+
+document.getElementById('backToList').onclick = () => {
+  viewingClosed = null;
+  document.getElementById('closedDetail').classList.add('hidden');
+  document.getElementById('backToList').classList.add('hidden');
+  document.getElementById('closedList').classList.remove('hidden');
+  renderClosedList();
+};
+
+load();
+</script>
+</body>
+</html>
