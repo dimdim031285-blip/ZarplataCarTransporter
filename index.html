@@ -428,28 +428,6 @@ function applyLanguage(lang) {
   document.getElementById('langBg').className = lang === 'bg' ? 'small-btn' : 'small-btn secondary';
   render();
 }
-  currentLang = lang;
-  localStorage.setItem('salary_lang', lang);
-  const t = translations[lang];
-  document.getElementById('tabActive').textContent = t.tabActive;
-  document.getElementById('tabClosed').textContent = t.tabClosed;
-  document.querySelector('#activeView h2').textContent = t.period;
-  document.querySelector('label[for="startDate"], #startDate').previousElementSibling.textContent = t.startDate;
-  // Simple approach: re-render labels via data attributes or direct updates
-  document.getElementById('addNonWorking').textContent = t.addNonWorking;
-  document.getElementById('addAdvance').textContent = t.addAdvance;
-  document.getElementById('addDeduction').textContent = t.addDeduction;
-  document.getElementById('reportBtn').textContent = t.reportBtn;
-  document.getElementById('closePeriodBtn').textContent = t.closePeriod;
-  document.getElementById('exportBtn').textContent = t.export;
-  document.getElementById('importBtn').textContent = t.import;
-  document.getElementById('resetBtn').textContent = t.reset;
-  document.getElementById('backToList').textContent = t.backToList;
-  document.querySelector('#closedView h2').textContent = t.closedTitle;
-  document.querySelector('.subtitle').textContent = t.toReceive;
-  document.getElementById('langRu').className = lang === 'ru' ? 'small-btn' : 'small-btn secondary';
-  document.getElementById('langBg').className = lang === 'bg' ? 'small-btn' : 'small-btn secondary';
-}
 
 document.getElementById('langRu').onclick = () => applyLanguage('ru');
 document.getElementById('langBg').onclick = () => applyLanguage('bg');
