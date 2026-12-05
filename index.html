@@ -287,6 +287,8 @@ function money(n) {
   const num = Number(n) || 0;
   return num.toFixed(2).replace(/\.?0+$/, '');
 }
+
+function formatDate(iso) {
   if (!iso) return '—';
   const [y, m, d] = iso.split('-');
   return `${d}.${m}.${y}`;
