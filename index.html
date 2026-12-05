@@ -619,12 +619,11 @@ function editDeduction(id) {
   }
 }
 
-function generateReport() {
-  const m = calcMoney();
+function generateReport(st = state, m = calcMoney()) {
   const today = formatDate(new Date().toISOString().slice(0,10));
 
   let advancesHtml = '';
-  (state.advances || []).forEach(a => {
+  (st.advances || []).forEach(a => {
     const spent = (a.expenses||[]).reduce((s,e)=>s+Number(e.amount||0),0);
     const left = Number(a.amount||0) - spent;
     advancesHtml += `<tr><td>${formatDate(a.date)}</td><td>${money(a.amount)} €</td><td>${money(spent)} €</td><td>${money(left)} €</td></tr>`;
@@ -653,10 +652,10 @@ function generateReport() {
 </head>
 <body>
   <h1>Отчёт по авансам и зарплате</h1>
-  <div class="sub">На ${today}<br>Машина: ${state.vehicle || '—'} / Прицеп: ${state.trailer || '—'}</div>
+  <div class="sub">На ${today}<br>Машина: ${st.vehicle || '—'} / Прицеп: ${st.trailer || '—'}</div>
 
   <div class="section">
-    <strong>Период:</strong> ${formatDate(state.startDate)} — ${state.endDate ? formatDate(state.endDate) : 'по настоящее время'}<br>
+    <strong>Период:</strong> ${formatDate(st.startDate)} — ${st.endDate ? formatDate(st.endDate) : 'по настоящее время'}<br>
     <strong>Рабочих дней:</strong> ${m.days.working} (из ${m.days.calendar} календарных)
   </div>
 
@@ -670,18 +669,18 @@ function generateReport() {
         ${advancesHtml || '<tr><td colspan="4">Авансов не было</td></tr>'}
       </tbody>
     </table>
-    <div class="big">Итого получено авансов: ${m.advancesReceived} €</div>
-    <div class="big">Итого потрачено из авансов: ${m.advancesSpent} €</div>
-    <div class="big" style="color:#c00;">Остаток аванса (не списано): ${m.advancesLeft} €</div>
+    <div class="big">Итого получено авансов: ${money(m.advancesReceived)} €</div>
+    <div class="big">Итого потрачено из авансов: ${money(m.advancesSpent)} €</div>
+    <div class="big" style="color:#c00;">Остаток аванса (не списано): ${money(m.advancesLeft)} €</div>
   </div>
 
   <div class="section">
     <h2 style="font-size:18px;">Зарплата</h2>
-    <div>За дни: ${m.daysMoney} €</div>
-    <div>ЦМР: ${m.cmrMoney} €</div>
-    <div>Начислено всего: ${m.gross} €</div>
-    <div>Прочие вычеты: ${m.otherDeductions} €</div>
-    <div class="big">К получению: ${m.net.toFixed(0)} €</div>
+    <div>За дни: ${money(m.daysMoney)} €</div>
+    <div>ЦМР: ${money(m.cmrMoney)} €</div>
+    <div>Начислено всего: ${money(m.gross)} €</div>
+    <div>Прочие вычеты: ${money(m.otherDeductions)} €</div>
+    <div class="big">К получению: ${money(m.net)} €</div>
   </div>
 
   <p style="margin-top:40px; color:#777; font-size:12px;">Отчёт сформирован автоматически из программы учёта зарплаты.</p>
@@ -691,6 +690,21 @@ function generateReport() {
   const win = window.open('', '_blank');
   win.document.write(html);
   win.document.close();
+}
+
+function editClosedPeriod(p) {
+  if (!confirm('Загрузить этот период для редактирования? Текущий активный период будет заменён.')) return;
+  data.active = JSON.parse(JSON.stringify(p.snapshot));
+  state = data.active;
+  viewingClosed = null;
+  document.getElementById('closedView').classList.add('hidden');
+  document.getElementById('activeView').classList.remove('hidden');
+  document.getElementById('tabActive').classList.add('active');
+  document.getElementById('tabClosed').classList.remove('active');
+  applyToForm();
+  render();
+  save();
+  alert('Период загружен в активный. После правок можешь снова закрыть его.');
 }
 
 function renderClosedList() {
@@ -741,7 +755,14 @@ function showClosedDetail(p) {
     <div class="summary-line"><span>Прочие вычеты</span><span class="negative">${m.otherDeductions} €</span></div>
     <div class="summary-line"><span>Итого к получению</span><span class="positive">${m.net.toFixed(0)} €</span></div>
     ${m.km !== null ? `<div class="summary-line"><span>Пробег</span><span>${m.km} км</span></div>` : ''}
+    <div class="btn-row" style="margin-top:16px;">
+      <button class="green" id="closedReportBtn">Отчёт для шефа</button>
+      <button class="secondary" id="editClosedBtn">Редактировать</button>
+    </div>
   `;
+
+  document.getElementById('closedReportBtn').onclick = () => generateReport(st, m);
+  document.getElementById('editClosedBtn').onclick = () => editClosedPeriod(p);
 }
 
 // Events
