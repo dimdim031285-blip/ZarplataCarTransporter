@@ -280,6 +280,7 @@ let data = {
 
 let state = data.active;
 let viewingClosed = null;
+let editingClosedId = null;
 
 function uid() { return Date.now().toString(36) + Math.random().toString(36).slice(2,7); }
 
@@ -694,6 +695,7 @@ function generateReport(st = state, m = calcMoney()) {
 
 function editClosedPeriod(p) {
   if (!confirm('Загрузить этот период для редактирования? Текущий активный период будет заменён.')) return;
+  editingClosedId = p.id;
   data.active = JSON.parse(JSON.stringify(p.snapshot));
   state = data.active;
   viewingClosed = null;
@@ -704,7 +706,7 @@ function editClosedPeriod(p) {
   applyToForm();
   render();
   save();
-  alert('Период загружен в активный. После правок можешь снова закрыть его.');
+  alert('Период загружен для редактирования. После правок нажми «Закрыть период» — он обновится.');
 }
 
 function renderClosedList() {
@@ -758,11 +760,21 @@ function showClosedDetail(p) {
     <div class="btn-row" style="margin-top:16px;">
       <button class="green" id="closedReportBtn">Отчёт для шефа</button>
       <button class="secondary" id="editClosedBtn">Редактировать</button>
+      <button class="danger" id="deleteClosedBtn">Удалить</button>
     </div>
   `;
 
   document.getElementById('closedReportBtn').onclick = () => generateReport(st, m);
   document.getElementById('editClosedBtn').onclick = () => editClosedPeriod(p);
+  document.getElementById('deleteClosedBtn').onclick = () => {
+    if (!confirm('Удалить этот закрытый период навсегда?')) return;
+    data.closed = data.closed.filter(x => x.id !== p.id);
+    save();
+    document.getElementById('closedDetail').classList.add('hidden');
+    document.getElementById('backToList').classList.add('hidden');
+    document.getElementById('closedList').classList.remove('hidden');
+    renderClosedList();
+  };
 }
 
 // Events
@@ -885,19 +897,30 @@ document.getElementById('closePeriodBtn').onclick = () => {
 
   const summary = calcMoney();
   const snapshot = JSON.parse(JSON.stringify(state));
-  data.closed.push({
-    id: uid(),
-    closedAt: new Date().toISOString().slice(0,10),
-    snapshot,
-    summary
-  });
+
+  if (editingClosedId) {
+    const idx = data.closed.findIndex(x => x.id === editingClosedId);
+    if (idx !== -1) {
+      data.closed[idx].snapshot = snapshot;
+      data.closed[idx].summary = summary;
+      data.closed[idx].closedAt = new Date().toISOString().slice(0,10);
+    }
+    editingClosedId = null;
+  } else {
+    data.closed.push({
+      id: uid(),
+      closedAt: new Date().toISOString().slice(0,10),
+      snapshot,
+      summary
+    });
+  }
 
   data.active = defaultActive();
   state = data.active;
   save();
   applyToForm();
   render();
-  alert('Период закрыт и сохранён в архиве');
+  alert('Период сохранён');
 };
 
 document.getElementById('reportBtn').onclick = generateReport;
