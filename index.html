@@ -459,7 +459,7 @@ function render() {
     div.className = 'item';
     div.innerHTML = `
       <div class="item-header">
-        <div><b>${formatDate(a.date)}</b> — ${a.amount} € <span class="muted">(остаток ${left} €)</span></div>
+        <div><b>${formatDate(a.date)}</b> — ${a.amount} € <span class="muted">(остаток ${left.toFixed(2).replace(/\.?0+$/, '')} €)</span></div>
         <div>
           <button class="small-btn secondary" data-edit-adv="${a.id}">✎</button>
           <button class="small-btn danger" data-id="${a.id}">×</button>
