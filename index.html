@@ -180,6 +180,8 @@
     </div>
     <label>Ставка за рабочий день (€)</label>
     <input type="number" id="dailyRate" value="90" step="1">
+    <label style="margin-top:10px;">Остаток с предыдущего периода (€)</label>
+    <input type="number" id="prevBalance" placeholder="0" step="1">
     <div class="row" style="margin-top:10px;">
       <div>
         <label>Дата окончания (необяз.)</label>
@@ -260,6 +262,7 @@ function defaultActive() {
     vehicle: '',
     trailer: '',
     dailyRate: 90,
+    prevBalance: 0,
     nonWorkingDays: [],
     cmr30: 0,
     cmr10: 0,
@@ -333,6 +336,7 @@ function applyToForm() {
   document.getElementById('vehicle').value = state.vehicle || '';
   document.getElementById('trailer').value = state.trailer || '';
   document.getElementById('dailyRate').value = state.dailyRate || 90;
+  document.getElementById('prevBalance').value = state.prevBalance || 0;
 }
 
 function readForm() {
@@ -344,6 +348,7 @@ function readForm() {
   state.vehicle = document.getElementById('vehicle').value;
   state.trailer = document.getElementById('trailer').value;
   state.dailyRate = parseFloat(document.getElementById('dailyRate').value) || 0;
+  state.prevBalance = parseFloat(document.getElementById('prevBalance').value) || 0;
 }
 
 function dateToStr(d) {
@@ -380,7 +385,7 @@ function calcMoney(st = state) {
   const rate = st.dailyRate || 0;
   const daysMoney = days.working * rate;
   const cmrMoney = (st.cmr30 || 0) * 30 + (st.cmr10 || 0) * 10;
-  const gross = daysMoney + cmrMoney;
+  const gross = daysMoney + cmrMoney + (st.prevBalance || 0);
 
   let advancesReceived = 0;
   let advancesSpent = 0;
@@ -415,6 +420,7 @@ function render() {
     <div class="summary-line"><span>Рабочих дней</span><span>${m.days.working}</span></div>
     <div class="summary-line"><span>За дни</span><span class="positive">${m.daysMoney.toFixed(0)} €</span></div>
     <div class="summary-line"><span>ЦМР</span><span class="positive">${m.cmrMoney.toFixed(0)} €</span></div>
+    <div class="summary-line"><span>С предыдущего периода</span><span class="positive">${(state.prevBalance||0).toFixed(0)} €</span></div>
     <div class="summary-line"><span>Начислено</span><span>${m.gross.toFixed(0)} €</span></div>
     <div class="summary-line"><span>Авансы получено</span><span>${m.advancesReceived.toFixed(0)} €</span></div>
     <div class="summary-line"><span>Потрачено из авансов</span><span>${m.advancesSpent.toFixed(0)} €</span></div>
@@ -511,6 +517,7 @@ function render() {
     <div class="summary-line"><span>За дни</span><span>${m.daysMoney} €</span></div>
     <div class="summary-line"><span>ЦМР 30€ × ${state.cmr30}</span><span>${state.cmr30*30} €</span></div>
     <div class="summary-line"><span>ЦМР 10€ × ${state.cmr10}</span><span>${state.cmr10*10} €</span></div>
+    <div class="summary-line"><span>С предыдущего периода</span><span>${state.prevBalance||0} €</span></div>
     <div class="summary-line"><span>Итого начислено</span><span class="positive">${m.gross} €</span></div>
     <div class="summary-line"><span>Авансы получено</span><span>${m.advancesReceived} €</span></div>
     <div class="summary-line"><span>Потрачено из авансов</span><span>${m.advancesSpent} €</span></div>
@@ -731,7 +738,7 @@ function showClosedDetail(p) {
 }
 
 // Events
-document.querySelectorAll('#startDate, #endDate, #odometerStart, #odometerEnd, #vehicle, #trailer, #dailyRate').forEach(el => {
+document.querySelectorAll('#startDate, #endDate, #odometerStart, #odometerEnd, #vehicle, #trailer, #dailyRate, #prevBalance').forEach(el => {
   el.addEventListener('change', () => { readForm(); save(); render(); });
   el.addEventListener('input', () => { readForm(); save(); render(); });
 });
