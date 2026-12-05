@@ -281,7 +281,10 @@ let viewingClosed = null;
 
 function uid() { return Date.now().toString(36) + Math.random().toString(36).slice(2,7); }
 
-function formatDate(iso) {
+function money(n) {
+  const num = Number(n) || 0;
+  return num.toFixed(2).replace(/\.?0+$/, '');
+}
   if (!iso) return '—';
   const [y, m, d] = iso.split('-');
   return `${d}.${m}.${y}`;
@@ -414,19 +417,19 @@ function render() {
 
   const m = calcMoney();
 
-  document.getElementById('finalAmount').textContent = m.net.toFixed(0) + ' €';
+  document.getElementById('finalAmount').textContent = money(m.net) + ' €';
   const lines = document.getElementById('summaryLines');
   lines.innerHTML = `
     <div class="summary-line"><span>Рабочих дней</span><span>${m.days.working}</span></div>
-    <div class="summary-line"><span>За дни</span><span class="positive">${m.daysMoney.toFixed(0)} €</span></div>
-    <div class="summary-line"><span>ЦМР</span><span class="positive">${m.cmrMoney.toFixed(0)} €</span></div>
-    <div class="summary-line"><span>С предыдущего периода</span><span class="positive">${(state.prevBalance||0).toFixed(0)} €</span></div>
-    <div class="summary-line"><span>Начислено</span><span>${m.gross.toFixed(0)} €</span></div>
-    <div class="summary-line"><span>Авансы получено</span><span>${m.advancesReceived.toFixed(0)} €</span></div>
-    <div class="summary-line"><span>Потрачено из авансов</span><span>${m.advancesSpent.toFixed(0)} €</span></div>
-    <div class="summary-line"><span>Остаток аванса (вычет)</span><span class="negative">${m.advancesLeft.toFixed(0)} €</span></div>
-    <div class="summary-line"><span>Другие вычеты</span><span class="negative">${m.otherDeductions.toFixed(0)} €</span></div>
-    <div class="summary-line"><span>К получению</span><span class="positive">${m.net.toFixed(0)} €</span></div>
+    <div class="summary-line"><span>За дни</span><span class="positive">${money(m.daysMoney)} €</span></div>
+    <div class="summary-line"><span>ЦМР</span><span class="positive">${money(m.cmrMoney)} €</span></div>
+    <div class="summary-line"><span>С предыдущего периода</span><span class="positive">${money(state.prevBalance||0)} €</span></div>
+    <div class="summary-line"><span>Начислено</span><span>${money(m.gross)} €</span></div>
+    <div class="summary-line"><span>Авансы получено</span><span>${money(m.advancesReceived)} €</span></div>
+    <div class="summary-line"><span>Потрачено из авансов</span><span>${money(m.advancesSpent)} €</span></div>
+    <div class="summary-line"><span>Остаток аванса (вычет)</span><span class="negative">${money(m.advancesLeft)} €</span></div>
+    <div class="summary-line"><span>Другие вычеты</span><span class="negative">${money(m.otherDeductions)} €</span></div>
+    <div class="summary-line"><span>К получению</span><span class="positive">${money(m.net)} €</span></div>
     ${m.km !== null ? `<div class="summary-line"><span>Пробег</span><span>${m.km} км</span></div>` : ''}
   `;
 
@@ -459,7 +462,7 @@ function render() {
     div.className = 'item';
     div.innerHTML = `
       <div class="item-header">
-        <div><b>${formatDate(a.date)}</b> — ${a.amount} € <span class="muted">(остаток ${left.toFixed(2).replace(/\.?0+$/, '')} €)</span></div>
+        <div><b>${formatDate(a.date)}</b> — ${money(a.amount)} € <span class="muted">(остаток ${money(left)} €)</span></div>
         <div>
           <button class="small-btn secondary" data-edit-adv="${a.id}">✎</button>
           <button class="small-btn danger" data-id="${a.id}">×</button>
@@ -478,7 +481,7 @@ function render() {
       ed.className = 'item expense';
       ed.innerHTML = `
         <div class="item-header">
-          <div>${formatDate(e.date)} — ${e.amount} € <span class="muted">${e.note||''}</span></div>
+          <div>${formatDate(e.date)} — ${money(e.amount)} € <span class="muted">${e.note||''}</span></div>
           <div>
             <button class="small-btn secondary" data-edit-exp="${a.id}" data-eid="${e.id}">✎</button>
             <button class="small-btn danger" data-exp="${a.id}" data-eid="${e.id}">×</button>
@@ -496,7 +499,7 @@ function render() {
     div.className = 'item deduction';
     div.innerHTML = `
       <div class="item-header">
-        <div>${formatDate(d.date)} — ${d.amount} € <span class="muted">${d.note||''}</span></div>
+        <div>${formatDate(d.date)} — ${money(d.amount)} € <span class="muted">${d.note||''}</span></div>
         <div>
           <button class="small-btn secondary" data-edit-ded="${d.id}">✎</button>
           <button class="small-btn danger" data-id="${d.id}">×</button>
@@ -513,17 +516,17 @@ function render() {
     <div class="summary-line"><span>Календарных дней</span><span>${m.days.calendar}</span></div>
     <div class="summary-line"><span>Нерабочих дней</span><span>${m.days.nonWorking}</span></div>
     <div class="summary-line"><span>Рабочих дней</span><span>${m.days.working}</span></div>
-    <div class="summary-line"><span>Ставка</span><span>${state.dailyRate} €</span></div>
-    <div class="summary-line"><span>За дни</span><span>${m.daysMoney} €</span></div>
-    <div class="summary-line"><span>ЦМР 30€ × ${state.cmr30}</span><span>${state.cmr30*30} €</span></div>
-    <div class="summary-line"><span>ЦМР 10€ × ${state.cmr10}</span><span>${state.cmr10*10} €</span></div>
-    <div class="summary-line"><span>С предыдущего периода</span><span>${state.prevBalance||0} €</span></div>
-    <div class="summary-line"><span>Итого начислено</span><span class="positive">${m.gross} €</span></div>
-    <div class="summary-line"><span>Авансы получено</span><span>${m.advancesReceived} €</span></div>
-    <div class="summary-line"><span>Потрачено из авансов</span><span>${m.advancesSpent} €</span></div>
-    <div class="summary-line"><span>Не списано (вычет)</span><span class="negative">${m.advancesLeft} €</span></div>
-    <div class="summary-line"><span>Прочие вычеты</span><span class="negative">${m.otherDeductions} €</span></div>
-    <div class="summary-line"><span>Итого к получению</span><span class="positive">${m.net.toFixed(0)} €</span></div>
+    <div class="summary-line"><span>Ставка</span><span>${money(state.dailyRate)} €</span></div>
+    <div class="summary-line"><span>За дни</span><span>${money(m.daysMoney)} €</span></div>
+    <div class="summary-line"><span>ЦМР 30€ × ${state.cmr30}</span><span>${money(state.cmr30*30)} €</span></div>
+    <div class="summary-line"><span>ЦМР 10€ × ${state.cmr10}</span><span>${money(state.cmr10*10)} €</span></div>
+    <div class="summary-line"><span>С предыдущего периода</span><span>${money(state.prevBalance||0)} €</span></div>
+    <div class="summary-line"><span>Итого начислено</span><span class="positive">${money(m.gross)} €</span></div>
+    <div class="summary-line"><span>Авансы получено</span><span>${money(m.advancesReceived)} €</span></div>
+    <div class="summary-line"><span>Потрачено из авансов</span><span>${money(m.advancesSpent)} €</span></div>
+    <div class="summary-line"><span>Не списано (вычет)</span><span class="negative">${money(m.advancesLeft)} €</span></div>
+    <div class="summary-line"><span>Прочие вычеты</span><span class="negative">${money(m.otherDeductions)} €</span></div>
+    <div class="summary-line"><span>Итого к получению</span><span class="positive">${money(m.net)} €</span></div>
     ${m.km !== null ? `<div class="summary-line"><span>Пробег</span><span>${m.km} км</span></div>` : '<div class="summary-line"><span>Пробег</span><span class="muted">введи одометр конец</span></div>'}
   `;
 
@@ -620,9 +623,9 @@ function generateReport() {
   (state.advances || []).forEach(a => {
     const spent = (a.expenses||[]).reduce((s,e)=>s+Number(e.amount||0),0);
     const left = Number(a.amount||0) - spent;
-    advancesHtml += `<tr><td>${formatDate(a.date)}</td><td>${a.amount} €</td><td>${spent} €</td><td>${left} €</td></tr>`;
+    advancesHtml += `<tr><td>${formatDate(a.date)}</td><td>${money(a.amount)} €</td><td>${money(spent)} €</td><td>${money(left)} €</td></tr>`;
     (a.expenses||[]).forEach(e => {
-      advancesHtml += `<tr style="font-size:0.9em; color:#555;"><td colspan="4" style="padding-left:20px;">↳ ${formatDate(e.date)} — ${e.amount} € ${e.note ? '('+e.note+')' : ''}</td></tr>`;
+      advancesHtml += `<tr style="font-size:0.9em; color:#555;"><td colspan="4" style="padding-left:20px;">↳ ${formatDate(e.date)} — ${money(e.amount)} € ${e.note ? '('+e.note+')' : ''}</td></tr>`;
     });
   });
 
