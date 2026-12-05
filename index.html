@@ -236,6 +236,8 @@
     <div class="btn-row">
       <button class="green" id="reportBtn">Отчёт для шефа</button>
       <button class="green" id="closePeriodBtn">Закрыть период</button>
+      <button class="secondary" id="exportBtn">Экспорт данных</button>
+      <button class="secondary" id="importBtn">Импорт данных</button>
       <button class="secondary" id="resetBtn">Сбросить всё</button>
     </div>
   </div>
@@ -802,6 +804,45 @@ document.getElementById('addDeduction').onclick = () => {
   } else if (dateInput && !date) {
     alert('Неверный формат даты. Вводи в виде 05.12.2026');
   }
+};
+
+document.getElementById('exportBtn').onclick = () => {
+  const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = 'zarplata_backup_' + new Date().toISOString().slice(0,10) + '.json';
+  a.click();
+  URL.revokeObjectURL(a.href);
+};
+
+document.getElementById('importBtn').onclick = () => {
+  const input = document.createElement('input');
+  input.type = 'file';
+  input.accept = '.json';
+  input.onchange = (e) => {
+    const file = e.target.files[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = () => {
+      try {
+        const imported = JSON.parse(reader.result);
+        if (imported.active) {
+          data = imported;
+          state = data.active;
+          save();
+          applyToForm();
+          render();
+          alert('Данные успешно импортированы');
+        } else {
+          alert('Неверный формат файла');
+        }
+      } catch (err) {
+        alert('Ошибка чтения файла');
+      }
+    };
+    reader.readAsText(file);
+  };
+  input.click();
 };
 
 document.getElementById('resetBtn').onclick = () => {
