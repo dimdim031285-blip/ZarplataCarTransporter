@@ -143,10 +143,6 @@
 </head>
 <body>
 <h1>Зарплата Car Transporter</h1>
-<div style="text-align:center; margin-bottom:12px;">
-  <button id="langRu" class="small-btn" style="margin-right:6px;">Русский</button>
-  <button id="langBg" class="small-btn secondary">Български</button>
-</div>
 
 <div class="tabs">
   <button id="tabActive" class="active">Активный период</button>
@@ -284,153 +280,6 @@ let data = {
 
 let state = data.active;
 let viewingClosed = null;
-
-const translations = {
-  ru: {
-    tabActive: 'Активный период',
-    tabClosed: 'Закрытые периоды',
-    period: 'Период',
-    startDate: 'Дата начала',
-    odometerStart: 'Одометр начало',
-    vehicle: 'Номер машины',
-    trailer: 'Номер прицепа',
-    dailyRate: 'Ставка за рабочий день (€)',
-    prevBalance: 'Остаток с предыдущего периода (€)',
-    endDate: 'Дата окончания (необяз.)',
-    odometerEnd: 'Одометр конец',
-    workingDays: 'Рабочие дни',
-    addNonWorking: '+ Нерабочий день',
-    cmr: 'ЦМР',
-    advances: 'Авансы',
-    addAdvance: '+ Аванс',
-    deductions: 'Вычеты',
-    addDeduction: '+ Вычет',
-    report: 'Отчёт',
-    reportBtn: 'Отчёт для шефа',
-    closePeriod: 'Закрыть период',
-    export: 'Экспорт данных',
-    import: 'Импорт данных',
-    reset: 'Сбросить всё',
-    closedTitle: 'Закрытые периоды',
-    backToList: '← К списку',
-    edit: 'Редактировать',
-    toReceive: 'к получению на сегодня',
-    reportTitle: 'Отчёт по авансам и зарплате',
-    machine: 'Машина',
-    trailerShort: 'Прицеп',
-    periodLabel: 'Период',
-    workingDaysLabel: 'Рабочих дней',
-    ofCalendar: 'из',
-    calendar: 'календарных',
-    advancesSection: 'Авансы',
-    date: 'Дата',
-    received: 'Получено',
-    spent: 'Потрачено',
-    left: 'Остаток',
-    noAdvances: 'Авансов не было',
-    totalAdvances: 'Итого получено авансов',
-    totalSpent: 'Итого потрачено из авансов',
-    advancesLeft: 'Остаток аванса (не списано)',
-    salarySection: 'Зарплата',
-    forDays: 'За дни',
-    cmrMoney: 'ЦМР',
-    gross: 'Начислено всего',
-    otherDeductions: 'Прочие вычеты',
-    toReceiveFinal: 'К получению',
-    reportFooter: 'Отчёт сформирован автоматически из программы учёта зарплаты.'
-  },
-  bg: {
-    tabActive: 'Активен период',
-    tabClosed: 'Затворени периоди',
-    period: 'Период',
-    startDate: 'Дата на начало',
-    odometerStart: 'Километраж начало',
-    vehicle: 'Номер на колата',
-    trailer: 'Номер на ремаркето',
-    dailyRate: 'Ставка за работен ден (€)',
-    prevBalance: 'Остатък от предишен период (€)',
-    endDate: 'Дата на край (необяз.)',
-    odometerEnd: 'Километраж край',
-    workingDays: 'Работни дни',
-    addNonWorking: '+ Неработен ден',
-    cmr: 'ЦМР',
-    advances: 'Аванси',
-    addAdvance: '+ Аванс',
-    deductions: 'Удръжки',
-    addDeduction: '+ Удръжка',
-    report: 'Отчет',
-    reportBtn: 'Отчет за шефа',
-    closePeriod: 'Затвори период',
-    export: 'Експорт на данни',
-    import: 'Импорт на данни',
-    reset: 'Нулирай всичко',
-    closedTitle: 'Затворени периоди',
-    backToList: '← Към списъка',
-    edit: 'Редактирай',
-    toReceive: 'за получаване днес',
-    reportTitle: 'Отчет за аванси и заплата',
-    machine: 'Кола',
-    trailerShort: 'Ремарке',
-    periodLabel: 'Период',
-    workingDaysLabel: 'Работни дни',
-    ofCalendar: 'от',
-    calendar: 'календарни',
-    advancesSection: 'Аванси',
-    date: 'Дата',
-    received: 'Получено',
-    spent: 'Похарчено',
-    left: 'Остатък',
-    noAdvances: 'Няма аванси',
-    totalAdvances: 'Общо получени аванси',
-    totalSpent: 'Общо похарчено от аванси',
-    advancesLeft: 'Остатък от аванс (не приспаднато)',
-    salarySection: 'Заплата',
-    forDays: 'За дни',
-    cmrMoney: 'ЦМР',
-    gross: 'Начислено общо',
-    otherDeductions: 'Други удръжки',
-    toReceiveFinal: 'За получаване',
-    reportFooter: 'Отчетът е генериран автоматично от програмата за отчитане на заплата.'
-  }
-};
-
-let currentLang = localStorage.getItem('salary_lang') || 'ru';
-
-function applyLanguage(lang) {
-  currentLang = lang;
-  localStorage.setItem('salary_lang', lang);
-  const t = translations[lang];
-  document.getElementById('tabActive').textContent = t.tabActive;
-  document.getElementById('tabClosed').textContent = t.tabClosed;
-  document.querySelector('#activeView .card h2').textContent = t.period;
-  document.querySelectorAll('#activeView label')[0].textContent = t.startDate;
-  document.querySelectorAll('#activeView label')[1].textContent = t.odometerStart;
-  document.querySelectorAll('#activeView label')[2].textContent = t.vehicle;
-  document.querySelectorAll('#activeView label')[3].textContent = t.trailer;
-  document.querySelectorAll('#activeView label')[4].textContent = t.dailyRate;
-  document.querySelectorAll('#activeView label')[5].textContent = t.prevBalance;
-  document.querySelectorAll('#activeView label')[6].textContent = t.endDate;
-  document.querySelectorAll('#activeView label')[7].textContent = t.odometerEnd;
-  document.getElementById('addNonWorking').textContent = t.addNonWorking;
-  document.querySelector('#activeView .card:nth-child(3) h2').textContent = t.cmr;
-  document.getElementById('addAdvance').textContent = t.addAdvance;
-  document.getElementById('addDeduction').textContent = t.addDeduction;
-  document.getElementById('reportBtn').textContent = t.reportBtn;
-  document.getElementById('closePeriodBtn').textContent = t.closePeriod;
-  document.getElementById('exportBtn').textContent = t.export;
-  document.getElementById('importBtn').textContent = t.import;
-  document.getElementById('resetBtn').textContent = t.reset;
-  document.getElementById('backToList').textContent = t.backToList;
-  document.querySelector('#closedView h2').textContent = t.closedTitle;
-  const subtitle = document.querySelector('.subtitle');
-  if (subtitle) subtitle.textContent = t.toReceive;
-  document.getElementById('langRu').className = lang === 'ru' ? 'small-btn' : 'small-btn secondary';
-  document.getElementById('langBg').className = lang === 'bg' ? 'small-btn' : 'small-btn secondary';
-  render();
-}
-
-document.getElementById('langRu').onclick = () => applyLanguage('ru');
-document.getElementById('langBg').onclick = () => applyLanguage('bg');
 
 function uid() { return Date.now().toString(36) + Math.random().toString(36).slice(2,7); }
 
@@ -771,7 +620,6 @@ function editDeduction(id) {
 }
 
 function generateReport(st = state, m = calcMoney()) {
-  const t = translations[currentLang];
   const today = formatDate(new Date().toISOString().slice(0,10));
 
   let advancesHtml = '';
@@ -786,10 +634,10 @@ function generateReport(st = state, m = calcMoney()) {
 
   const html = `
 <!DOCTYPE html>
-<html lang="${currentLang}">
+<html lang="ru">
 <head>
 <meta charset="UTF-8">
-<title>${t.reportTitle}</title>
+<title>Отчёт по авансам</title>
 <style>
   body { font-family: Arial, sans-serif; padding: 30px; color: #111; max-width: 700px; margin: 0 auto; }
   h1 { font-size: 22px; margin-bottom: 5px; }
@@ -803,47 +651,45 @@ function generateReport(st = state, m = calcMoney()) {
 </style>
 </head>
 <body>
-  <h1>${t.reportTitle}</h1>
-  <div class="sub">На ${today}<br>${t.machine}: ${st.vehicle || '—'} / ${t.trailerShort}: ${st.trailer || '—'}</div>
+  <h1>Отчёт по авансам и зарплате</h1>
+  <div class="sub">На ${today}<br>Машина: ${st.vehicle || '—'} / Прицеп: ${st.trailer || '—'}</div>
 
   <div class="section">
-    <strong>${t.periodLabel}:</strong> ${formatDate(st.startDate)} — ${st.endDate ? formatDate(st.endDate) : (currentLang === 'bg' ? 'до момента' : 'по настоящее время')}<br>
-    <strong>${t.workingDaysLabel}:</strong> ${m.days.working} (${t.ofCalendar} ${m.days.calendar} ${t.calendar})
+    <strong>Период:</strong> ${formatDate(st.startDate)} — ${st.endDate ? formatDate(st.endDate) : 'по настоящее время'}<br>
+    <strong>Рабочих дней:</strong> ${m.days.working} (из ${m.days.calendar} календарных)
   </div>
 
   <div class="section">
-    <h2 style="font-size:18px;">${t.advancesSection}</h2>
+    <h2 style="font-size:18px;">Авансы</h2>
     <table>
       <thead>
-        <tr><th>${t.date}</th><th>${t.received}</th><th>${t.spent}</th><th>${t.left}</th></tr>
+        <tr><th>Дата</th><th>Получено</th><th>Потрачено</th><th>Остаток</th></tr>
       </thead>
       <tbody>
-        ${advancesHtml || `<tr><td colspan="4">${t.noAdvances}</td></tr>`}
+        ${advancesHtml || '<tr><td colspan="4">Авансов не было</td></tr>'}
       </tbody>
     </table>
-    <div class="big">${t.totalAdvances}: ${money(m.advancesReceived)} €</div>
-    <div class="big">${t.totalSpent}: ${money(m.advancesSpent)} €</div>
-    <div class="big" style="color:#c00;">${t.advancesLeft}: ${money(m.advancesLeft)} €</div>
+    <div class="big">Итого получено авансов: ${money(m.advancesReceived)} €</div>
+    <div class="big">Итого потрачено из авансов: ${money(m.advancesSpent)} €</div>
+    <div class="big" style="color:#c00;">Остаток аванса (не списано): ${money(m.advancesLeft)} €</div>
   </div>
 
   <div class="section">
-    <h2 style="font-size:18px;">${t.salarySection}</h2>
-    <div>${t.forDays}: ${money(m.daysMoney)} €</div>
-    <div>${t.cmrMoney}: ${money(m.cmrMoney)} €</div>
-    <div>${t.gross}: ${money(m.gross)} €</div>
-    <div>${t.otherDeductions}: ${money(m.otherDeductions)} €</div>
-    <div class="big">${t.toReceiveFinal}: ${money(m.net)} €</div>
+    <h2 style="font-size:18px;">Зарплата</h2>
+    <div>За дни: ${money(m.daysMoney)} €</div>
+    <div>ЦМР: ${money(m.cmrMoney)} €</div>
+    <div>Начислено всего: ${money(m.gross)} €</div>
+    <div>Прочие вычеты: ${money(m.otherDeductions)} €</div>
+    <div class="big">К получению: ${money(m.net)} €</div>
   </div>
 
-  <p style="margin-top:40px; color:#777; font-size:12px;">${t.reportFooter}</p>
+  <p style="margin-top:40px; color:#777; font-size:12px;">Отчёт сформирован автоматически из программы учёта зарплаты.</p>
 </body>
 </html>`;
 
   const win = window.open('', '_blank');
   win.document.write(html);
   win.document.close();
-}
-
 function editClosedPeriod(p) {
   if (!confirm('Загрузить этот период для редактирования? Текущий активный период будет заменён.')) return;
   data.active = JSON.parse(JSON.stringify(p.snapshot));
@@ -1084,7 +930,7 @@ document.getElementById('backToList').onclick = () => {
 };
 
 load();
-applyLanguage(currentLang);
+
 </script>
 </body>
 </html>
