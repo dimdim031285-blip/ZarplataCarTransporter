@@ -718,12 +718,28 @@ function renderClosedList() {
   }
   data.closed.slice().reverse().forEach(p => {
     const m = p.summary;
+    const pay10 = p.pay10 || 0;
+    const payEnd = p.payEnd || 0;
+    const paid = pay10 + payEnd;
+    const diff = paid - m.net;
+
+    let statusText = `К получению: <b class="positive">${money(m.net)} €</b>`;
+    if (pay10 > 0 || payEnd > 0) {
+      if (payEnd > 0) {
+        if (diff > 0) statusText = `Переплата: <b class="positive">${money(diff)} €</b>`;
+        else if (diff < 0) statusText = `Недоплата: <b class="negative">${money(Math.abs(diff))} €</b>`;
+        else statusText = `Выплачено полностью: <b class="positive">0 €</b>`;
+      } else {
+        statusText = `Осталось получить: <b class="negative">${money(m.net - paid)} €</b>`;
+      }
+    }
+
     const div = document.createElement('div');
     div.className = 'closed-item';
     div.innerHTML = `
       <div><b>${formatDate(p.snapshot.startDate)} — ${formatDate(p.snapshot.endDate)}</b></div>
       <div class="muted">${p.snapshot.vehicle || '—'} / ${p.snapshot.trailer || '—'}</div>
-      <div style="margin-top:6px;">К получению: <b class="positive">${money(m.net)} €</b> · Дней: ${m.days.working} · Авансы: ${money(m.advancesReceived)} €</div>
+      <div style="margin-top:6px;">${statusText} · Дней: ${m.days.working} · Авансы: ${money(m.advancesReceived)} €</div>
     `;
     div.onclick = () => showClosedDetail(p);
     list.appendChild(div);
