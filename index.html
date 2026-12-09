@@ -281,6 +281,7 @@ let data = {
 let state = data.active;
 let viewingClosed = null;
 let editingClosedId = null;
+let savedActiveBeforeEdit = null;
 
 function uid() { return Date.now().toString(36) + Math.random().toString(36).slice(2,7); }
 
@@ -694,7 +695,8 @@ function generateReport(st = state, m = calcMoney()) {
 }
 
 function editClosedPeriod(p) {
-  if (!confirm('Загрузить этот период для редактирования? Текущий активный период будет заменён.')) return;
+  if (!confirm('Загрузить этот период для редактирования? Текущий активный период будет временно сохранён и вернётся после правок.')) return;
+  savedActiveBeforeEdit = JSON.parse(JSON.stringify(data.active));
   editingClosedId = p.id;
   data.active = JSON.parse(JSON.stringify(p.snapshot));
   state = data.active;
@@ -706,7 +708,7 @@ function editClosedPeriod(p) {
   applyToForm();
   render();
   save();
-  alert('Период загружен для редактирования. После правок нажми «Закрыть период» — он обновится.');
+  alert('Период загружен для редактирования. После правок нажми «Закрыть период» — он обновится, а твой текущий активный период вернётся.');
 }
 
 function renderClosedList() {
@@ -958,6 +960,12 @@ document.getElementById('closePeriodBtn').onclick = () => {
       data.closed[idx].closedAt = new Date().toISOString().slice(0,10);
     }
     editingClosedId = null;
+    if (savedActiveBeforeEdit) {
+      data.active = savedActiveBeforeEdit;
+      savedActiveBeforeEdit = null;
+    } else {
+      data.active = defaultActive();
+    }
   } else {
     data.closed.push({
       id: uid(),
@@ -965,9 +973,9 @@ document.getElementById('closePeriodBtn').onclick = () => {
       snapshot,
       summary
     });
+    data.active = defaultActive();
   }
 
-  data.active = defaultActive();
   state = data.active;
   save();
   applyToForm();
