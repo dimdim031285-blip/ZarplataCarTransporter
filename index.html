@@ -1021,7 +1021,10 @@ document.getElementById('closePeriodBtn').onclick = () => {
   alert('Период сохранён');
 };
 
-document.getElementById('reportBtn').onclick = generateReport;
+document.getElementById('reportBtn').onclick = () => {
+  readForm();
+  generateReport();
+};
 
 document.getElementById('tabActive').onclick = () => {
   viewingClosed = null;
