@@ -335,6 +335,15 @@ function load() {
 
 function save() {
   localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
+  try {
+    const backups = JSON.parse(localStorage.getItem('salary_backups') || '[]');
+    backups.unshift({
+      time: new Date().toISOString(),
+      data: JSON.parse(JSON.stringify(data))
+    });
+    if (backups.length > 10) backups.length = 10;
+    localStorage.setItem('salary_backups', JSON.stringify(backups));
+  } catch(e) {}
 }
 
 function applyToForm() {
@@ -662,77 +671,6 @@ function generateReport(st = state, m = null) {
 
   <div class="section">
     <strong>Период:</strong> ${formatDate(st.startDate)} — ${periodEnd}<br>
-    <strong>Рабочих дней:</strong> ${m.days.working} (из ${m.days.calendar} календарных)
-  </div>
-
-  <div class="section">
-    <h2 style="font-size:18px;">Авансы</h2>
-    <table>
-      <thead>
-        <tr><th>Дата</th><th>Получено</th><th>Потрачено</th><th>Остаток</th></tr>
-      </thead>
-      <tbody>
-        ${advancesHtml || '<tr><td colspan="4">Авансов не было</td></tr>'}
-      </tbody>
-    </table>
-    <div class="big">Итого получено авансов: ${money(m.advancesReceived)} €</div>
-    <div class="big">Итого потрачено из авансов: ${money(m.advancesSpent)} €</div>
-    <div class="big" style="color:#c00;">Остаток аванса (не списано): ${money(m.advancesLeft)} €</div>
-  </div>
-
-  <div class="section">
-    <h2 style="font-size:18px;">Зарплата</h2>
-    <div>За дни: ${money(m.daysMoney)} €</div>
-    <div>ЦМР: ${money(m.cmrMoney)} €</div>
-    <div>Начислено всего: ${money(m.gross)} €</div>
-    <div>Прочие вычеты: ${money(m.otherDeductions)} €</div>
-    <div class="big">К получению: ${money(m.net)} €</div>
-  </div>
-
-  <p style="margin-top:40px; color:#777; font-size:12px;">Отчёт сформирован автоматически из программы учёта зарплаты.</p>
-</body>
-</html>`;
-
-  const win = window.open('', '_blank');
-  win.document.write(html);
-  win.document.close();
-}
-  const today = formatDate(new Date().toISOString().slice(0,10));
-
-  let advancesHtml = '';
-  (st.advances || []).forEach(a => {
-    const spent = (a.expenses||[]).reduce((s,e)=>s+Number(e.amount||0),0);
-    const left = Number(a.amount||0) - spent;
-    advancesHtml += `<tr><td>${formatDate(a.date)}</td><td>${money(a.amount)} €</td><td>${money(spent)} €</td><td>${money(left)} €</td></tr>`;
-    (a.expenses||[]).forEach(e => {
-      advancesHtml += `<tr style="font-size:0.9em; color:#555;"><td colspan="4" style="padding-left:20px;">↳ ${formatDate(e.date)} — ${money(e.amount)} € ${e.note ? '('+e.note+')' : ''}</td></tr>`;
-    });
-  });
-
-  const html = `
-<!DOCTYPE html>
-<html lang="ru">
-<head>
-<meta charset="UTF-8">
-<title>Отчёт по авансам</title>
-<style>
-  body { font-family: Arial, sans-serif; padding: 30px; color: #111; max-width: 700px; margin: 0 auto; }
-  h1 { font-size: 22px; margin-bottom: 5px; }
-  .sub { color: #555; margin-bottom: 20px; }
-  table { width: 100%; border-collapse: collapse; margin: 15px 0; }
-  th, td { border: 1px solid #ccc; padding: 8px 10px; text-align: left; }
-  th { background: #f5f5f5; }
-  .big { font-size: 20px; font-weight: bold; margin: 15px 0; }
-  .section { margin-top: 25px; }
-  @media print { body { padding: 15px; } }
-</style>
-</head>
-<body>
-  <h1>Отчёт по авансам и зарплате</h1>
-  <div class="sub">На ${today}<br>Машина: ${st.vehicle || '—'} / Прицеп: ${st.trailer || '—'}</div>
-
-  <div class="section">
-    <strong>Период:</strong> ${formatDate(st.startDate)} — ${st.endDate ? formatDate(st.endDate) : 'по настоящее время'}<br>
     <strong>Рабочих дней:</strong> ${m.days.working} (из ${m.days.calendar} календарных)
   </div>
 
