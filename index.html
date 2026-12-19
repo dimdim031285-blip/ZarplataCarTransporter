@@ -234,7 +234,7 @@
     <h2>Отчёт</h2>
     <div id="fullReport"></div>
     <div class="btn-row">
-      <button class="green" id="reportBtn">Отчёт для шефа</button>
+      <button class="green" id="reportBtn">Сводный отчёт</button>
       <button class="green" id="closePeriodBtn">Закрыть период</button>
       <button class="secondary" id="exportBtn">Экспорт данных</button>
       <button class="secondary" id="importBtn">Импорт данных</button>
@@ -634,7 +634,9 @@ function editDeduction(id) {
 function generateReport(st = state, m = null) {
   if (!m) m = calcMoney(st);
   const today = formatDate(new Date().toISOString().slice(0,10));
+  const periodEnd = st.endDate ? formatDate(st.endDate) : 'по настоящее время';
 
+  // Авансы с расходами
   let advancesHtml = '';
   (st.advances || []).forEach(a => {
     const spent = (a.expenses||[]).reduce((s,e)=>s+Number(e.amount||0),0);
@@ -645,37 +647,67 @@ function generateReport(st = state, m = null) {
     });
   });
 
-  const periodEnd = st.endDate ? formatDate(st.endDate) : 'по настоящее время';
+  // Вычеты
+  let deductionsHtml = '';
+  (st.deductions || []).forEach(d => {
+    deductionsHtml += `<tr><td>${formatDate(d.date)}</td><td>${money(d.amount)} €</td><td>${d.note || '—'}</td></tr>`;
+  });
+
+  // Нерабочие дни
+  let nwHtml = '';
+  if (st.nonWorkingDays && st.nonWorkingDays.length) {
+    nwHtml = st.nonWorkingDays.map(d => formatDate(d)).join(', ');
+  }
 
   const html = `
 <!DOCTYPE html>
 <html lang="ru">
 <head>
 <meta charset="UTF-8">
-<title>Отчёт по авансам</title>
+<title>Сводный отчёт</title>
 <style>
-  body { font-family: Arial, sans-serif; padding: 30px; color: #111; max-width: 700px; margin: 0 auto; }
-  h1 { font-size: 22px; margin-bottom: 5px; }
-  .sub { color: #555; margin-bottom: 20px; }
-  table { width: 100%; border-collapse: collapse; margin: 15px 0; }
+  body { font-family: Arial, sans-serif; padding: 30px; color: #111; max-width: 800px; margin: 0 auto; }
+  h1 { font-size: 24px; margin-bottom: 5px; text-align: center; }
+  h2 { font-size: 18px; margin-top: 25px; border-bottom: 1px solid #ccc; padding-bottom: 4px; }
+  .sub { color: #555; margin-bottom: 20px; text-align: center; }
+  table { width: 100%; border-collapse: collapse; margin: 10px 0 15px; }
   th, td { border: 1px solid #ccc; padding: 8px 10px; text-align: left; }
   th { background: #f5f5f5; }
-  .big { font-size: 20px; font-weight: bold; margin: 15px 0; }
-  .section { margin-top: 25px; }
+  .big { font-size: 20px; font-weight: bold; margin: 10px 0; }
+  .section { margin-top: 20px; }
+  .info-line { margin: 6px 0; }
   @media print { body { padding: 15px; } }
 </style>
 </head>
 <body>
-  <h1>Отчёт по авансам и зарплате</h1>
-  <div class="sub">На ${today}<br>Машина: ${st.vehicle || '—'} / Прицеп: ${st.trailer || '—'}</div>
+  <h1>Сводный отчёт по зарплате</h1>
+  <div class="sub">Сформирован ${today}</div>
 
   <div class="section">
-    <strong>Период:</strong> ${formatDate(st.startDate)} — ${periodEnd}<br>
-    <strong>Рабочих дней:</strong> ${m.days.working} (из ${m.days.calendar} календарных)
+    <h2>Общая информация</h2>
+    <div class="info-line"><strong>Машина:</strong> ${st.vehicle || '—'}</div>
+    <div class="info-line"><strong>Прицеп:</strong> ${st.trailer || '—'}</div>
+    <div class="info-line"><strong>Период:</strong> ${formatDate(st.startDate)} — ${periodEnd}</div>
+    <div class="info-line"><strong>Одометр:</strong> ${st.odometerStart || '—'} → ${st.odometerEnd || '—'} ${m.km !== null ? '(' + m.km + ' км)' : ''}</div>
+    <div class="info-line"><strong>Ставка за день:</strong> ${money(st.dailyRate)} €</div>
+    ${st.prevBalance ? `<div class="info-line"><strong>Остаток с предыдущего периода:</strong> ${money(st.prevBalance)} €</div>` : ''}
+    <div class="info-line"><strong>Календарных дней:</strong> ${m.days.calendar}</div>
+    <div class="info-line"><strong>Нерабочих дней:</strong> ${m.days.nonWorking} ${nwHtml ? '(' + nwHtml + ')' : ''}</div>
+    <div class="info-line"><strong>Рабочих дней:</strong> ${m.days.working}</div>
   </div>
 
   <div class="section">
-    <h2 style="font-size:18px;">Авансы</h2>
+    <h2>Начисления</h2>
+    <div class="info-line">За рабочие дни (${m.days.working} × ${money(st.dailyRate)} €): <strong>${money(m.daysMoney)} €</strong></div>
+    <div class="info-line">ЦМР по 30 € × ${st.cmr30 || 0}: <strong>${money((st.cmr30||0)*30)} €</strong></div>
+    <div class="info-line">ЦМР по 10 € × ${st.cmr10 || 0}: <strong>${money((st.cmr10||0)*10)} €</strong></div>
+    <div class="info-line">Итого ЦМР: <strong>${money(m.cmrMoney)} €</strong></div>
+    ${st.prevBalance ? `<div class="info-line">С предыдущего периода: <strong>${money(st.prevBalance)} €</strong></div>` : ''}
+    <div class="big">Начислено всего: ${money(m.gross)} €</div>
+  </div>
+
+  <div class="section">
+    <h2>Авансы и расходы</h2>
     <table>
       <thead>
         <tr><th>Дата</th><th>Получено</th><th>Потрачено</th><th>Остаток</th></tr>
@@ -684,21 +716,33 @@ function generateReport(st = state, m = null) {
         ${advancesHtml || '<tr><td colspan="4">Авансов не было</td></tr>'}
       </tbody>
     </table>
-    <div class="big">Итого получено авансов: ${money(m.advancesReceived)} €</div>
-    <div class="big">Итого потрачено из авансов: ${money(m.advancesSpent)} €</div>
-    <div class="big" style="color:#c00;">Остаток аванса (не списано): ${money(m.advancesLeft)} €</div>
+    <div class="info-line">Итого получено авансов: <strong>${money(m.advancesReceived)} €</strong></div>
+    <div class="info-line">Итого потрачено из авансов: <strong>${money(m.advancesSpent)} €</strong></div>
+    <div class="info-line" style="color:#c00;">Остаток аванса (вычет): <strong>${money(m.advancesLeft)} €</strong></div>
   </div>
 
   <div class="section">
-    <h2 style="font-size:18px;">Зарплата</h2>
-    <div>За дни: ${money(m.daysMoney)} €</div>
-    <div>ЦМР: ${money(m.cmrMoney)} €</div>
-    <div>Начислено всего: ${money(m.gross)} €</div>
-    <div>Прочие вычеты: ${money(m.otherDeductions)} €</div>
+    <h2>Прочие вычеты</h2>
+    <table>
+      <thead>
+        <tr><th>Дата</th><th>Сумма</th><th>Примечание</th></tr>
+      </thead>
+      <tbody>
+        ${deductionsHtml || '<tr><td colspan="3">Вычетов не было</td></tr>'}
+      </tbody>
+    </table>
+    <div class="info-line">Итого прочие вычеты: <strong>${money(m.otherDeductions)} €</strong></div>
+  </div>
+
+  <div class="section">
+    <h2>Итог</h2>
+    <div class="info-line">Начислено всего: ${money(m.gross)} €</div>
+    <div class="info-line">Минус остаток авансов: ${money(m.advancesLeft)} €</div>
+    <div class="info-line">Минус прочие вычеты: ${money(m.otherDeductions)} €</div>
     <div class="big">К получению: ${money(m.net)} €</div>
   </div>
 
-  <p style="margin-top:40px; color:#777; font-size:12px;">Отчёт сформирован автоматически из программы учёта зарплаты.</p>
+  <p style="margin-top:40px; color:#777; font-size:12px; text-align:center;">Отчёт сформирован автоматически из программы учёта зарплаты Car Transporter.</p>
 </body>
 </html>`;
 
@@ -789,7 +833,7 @@ function showClosedDetail(p) {
     <div class="summary-line"><span>Итого к получению</span><span class="positive">${money(m.net)} €</span></div>
     ${m.km !== null ? `<div class="summary-line"><span>Пробег</span><span>${m.km} км</span></div>` : ''}
     <div class="btn-row" style="margin-top:16px;">
-      <button class="green" id="closedReportBtn">Отчёт для шефа</button>
+      <button class="green" id="closedReportBtn">Сводный отчёт</button>
       <button class="secondary" id="editClosedBtn">Редактировать</button>
       <button class="danger" id="deleteClosedBtn">Удалить</button>
     </div>
