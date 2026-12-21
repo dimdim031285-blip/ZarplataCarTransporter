@@ -71,7 +71,17 @@
   button.green { background: var(--green); color: #052e16; }
   button.yellow { background: var(--yellow); color: #422006; }
   button:active { transform: scale(0.97); }
-  .btn-row { display: flex; gap: 8px; margin-top: 10px; flex-wrap: wrap; }
+  .btn-row { 
+    display: grid; 
+    grid-template-columns: 1fr 1fr; 
+    gap: 8px; 
+    margin-top: 12px; 
+  }
+  .btn-row button {
+    width: 100%;
+    padding: 12px 8px;
+    font-size: 0.95rem;
+  }
   .counter {
     display: flex;
     align-items: center;
