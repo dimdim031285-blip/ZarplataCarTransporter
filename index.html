@@ -155,8 +155,8 @@
 <h1>Зарплата Car Transporter</h1>
 
 <div class="tabs" style="margin-bottom:8px;">
-  <button id="modeKursy" class="active">Курсы</button>
-  <button id="modeLiniya" class="secondary">Линия</button>
+  <button type="button" id="modeKursy" class="active">Курсы</button>
+  <button type="button" id="modeLiniya" class="secondary">Линия</button>
 </div>
 
 <div class="tabs">
@@ -344,23 +344,22 @@ function updateModeUI() {
   document.getElementById('modeKursy').className = mode === 'kursy' ? 'active' : 'secondary';
   document.getElementById('modeLiniya').className = mode === 'liniya' ? 'active' : 'secondary';
   const euroBtn = document.getElementById('addEuroDay');
-  const labels = document.querySelectorAll('#activeView label');
-  if (mode === 'kursy') {
-    euroBtn.textContent = '+ Европейский день';
-    labels[4].textContent = 'Ставка за рабочий день (€)';
-    labels[5].textContent = 'Европейская ставка (€)';
-  } else {
-    euroBtn.textContent = '+ Курсовой день';
-    labels[4].textContent = 'Ставка на линии (€)';
-    labels[5].textContent = 'Курсовая ставка (€)';
+  if (euroBtn) {
+    euroBtn.textContent = mode === 'kursy' ? '+ Европейский день' : '+ Курсовой день';
+  }
+  const rateLabels = document.querySelectorAll('#activeView > .card:nth-child(2) label');
+  if (rateLabels.length >= 2) {
+    rateLabels[0].textContent = mode === 'kursy' ? 'Ставка за рабочий день (€)' : 'Ставка на линии (€)';
+    rateLabels[1].textContent = mode === 'kursy' ? 'Европейская ставка (€)' : 'Курсовая ставка (€)';
   }
 }
 
 document.getElementById('modeKursy').onclick = () => {
-  if (!confirm('Переключить в режим «Курсы»?')) return;
+  if (state.mode === 'kursy') return;
+  if (!confirm('Переключить в режим «Курсы»?\n\nСтавка станет 90 €, европейская — 120 €.\nОстальные данные периода не изменятся.')) return;
   state.mode = 'kursy';
-  if (!state.dailyRate || state.dailyRate === 120) state.dailyRate = 90;
-  if (!state.euroRate || state.euroRate === 90) state.euroRate = 120;
+  state.dailyRate = 90;
+  state.euroRate = 120;
   applyToForm();
   updateModeUI();
   save();
@@ -368,10 +367,11 @@ document.getElementById('modeKursy').onclick = () => {
 };
 
 document.getElementById('modeLiniya').onclick = () => {
-  if (!confirm('Переключить в режим «Линия»?')) return;
+  if (state.mode === 'liniya') return;
+  if (!confirm('Переключить в режим «Линия»?\n\nСтавка станет 120 €, курсовая — 90 €.\nОстальные данные периода не изменятся.')) return;
   state.mode = 'liniya';
-  if (!state.dailyRate || state.dailyRate === 90) state.dailyRate = 120;
-  if (!state.euroRate || state.euroRate === 120) state.euroRate = 90;
+  state.dailyRate = 120;
+  state.euroRate = 90;
   applyToForm();
   updateModeUI();
   save();
