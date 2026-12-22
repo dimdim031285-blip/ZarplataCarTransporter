@@ -193,9 +193,9 @@
         <input type="text" id="trailer" placeholder="напр. АА5678ВВ">
       </div>
     </div>
-    <label>Ставка за рабочий день (€)</label>
+    <label>Ставка за курсовой рабочий день (€)</label>
     <input type="number" id="dailyRate" value="90" step="1">
-    <label style="margin-top:10px;">Европейская ставка (€)</label>
+    <label style="margin-top:10px;">Ставка за европейский рабочий день (€)</label>
     <input type="number" id="euroRate" value="120" step="1">
     <label style="margin-top:10px;">Остаток с предыдущего периода (€)</label>
     <input type="number" id="prevBalance" placeholder="0" step="1">
@@ -350,8 +350,8 @@ function updateModeUI() {
   // Update only the rate labels (they come after the vehicle/trailer row)
   const dailyLabel = document.querySelector('#dailyRate').previousElementSibling;
   const euroLabel = document.querySelector('#euroRate').previousElementSibling;
-  if (dailyLabel) dailyLabel.textContent = mode === 'kursy' ? 'Ставка за рабочий день (€)' : 'Ставка на линии (€)';
-  if (euroLabel) euroLabel.textContent = mode === 'kursy' ? 'Европейская ставка (€)' : 'Курсовая ставка (€)';
+  if (dailyLabel) dailyLabel.textContent = mode === 'kursy' ? 'Ставка за курсовой рабочий день (€)' : 'Ставка на линии (€)';
+  if (euroLabel) euroLabel.textContent = mode === 'kursy' ? 'Ставка за европейский рабочий день (€)' : 'Ставка за курсовой день (€)';
   // Ensure date label is correct (in case it was overwritten before)
   const startLabel = document.querySelector('#startDate').previousElementSibling;
   if (startLabel) startLabel.textContent = 'Дата начала';
@@ -798,8 +798,8 @@ function generateReport(st = state, m = null) {
     <div class="info-line"><strong>Прицеп:</strong> ${st.trailer || '—'}</div>
     <div class="info-line"><strong>Период:</strong> ${formatDate(st.startDate)} — ${periodEnd}</div>
     <div class="info-line"><strong>Одометр:</strong> ${st.odometerStart || '—'} → ${st.odometerEnd || '—'} ${m.km !== null ? '(' + m.km + ' км)' : ''}</div>
-    <div class="info-line"><strong>Ставка за день:</strong> ${money(st.dailyRate)} €</div>
-    <div class="info-line"><strong>${st.mode === 'liniya' ? 'Курсовая ставка' : 'Европейская ставка'}:</strong> ${money(st.euroRate)} €</div>
+    <div class="info-line"><strong>${st.mode === 'liniya' ? 'Ставка на линии' : 'Ставка за курсовой день'}:</strong> ${money(st.dailyRate)} €</div>
+    <div class="info-line"><strong>${st.mode === 'liniya' ? 'Ставка за курсовой день' : 'Ставка за европейский день'}:</strong> ${money(st.euroRate)} €</div>
     ${st.prevBalance ? `<div class="info-line"><strong>Остаток с предыдущего периода:</strong> ${money(st.prevBalance)} €</div>` : ''}
     <div class="info-line"><strong>Календарных дней:</strong> ${m.days.calendar}</div>
     <div class="info-line"><strong>Нерабочих дней:</strong> ${m.days.nonWorking} ${nwHtml ? '(' + nwHtml + ')' : ''}</div>
