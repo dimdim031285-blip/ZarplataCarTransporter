@@ -347,11 +347,14 @@ function updateModeUI() {
   if (euroBtn) {
     euroBtn.textContent = mode === 'kursy' ? '+ Европейский день' : '+ Курсовой день';
   }
-  const rateLabels = document.querySelectorAll('#activeView > .card:nth-child(2) label');
-  if (rateLabels.length >= 2) {
-    rateLabels[0].textContent = mode === 'kursy' ? 'Ставка за рабочий день (€)' : 'Ставка на линии (€)';
-    rateLabels[1].textContent = mode === 'kursy' ? 'Европейская ставка (€)' : 'Курсовая ставка (€)';
-  }
+  // Update only the rate labels (they come after the vehicle/trailer row)
+  const dailyLabel = document.querySelector('#dailyRate').previousElementSibling;
+  const euroLabel = document.querySelector('#euroRate').previousElementSibling;
+  if (dailyLabel) dailyLabel.textContent = mode === 'kursy' ? 'Ставка за рабочий день (€)' : 'Ставка на линии (€)';
+  if (euroLabel) euroLabel.textContent = mode === 'kursy' ? 'Европейская ставка (€)' : 'Курсовая ставка (€)';
+  // Ensure date label is correct (in case it was overwritten before)
+  const startLabel = document.querySelector('#startDate').previousElementSibling;
+  if (startLabel) startLabel.textContent = 'Дата начала';
 }
 
 document.getElementById('modeKursy').onclick = () => {
@@ -525,8 +528,8 @@ function render() {
   const lines = document.getElementById('summaryLines');
   lines.innerHTML = `
     <div class="summary-line"><span>Рабочих дней</span><span>${m.days.working}</span></div>
-    <div class="summary-line"><span>Обычных дней</span><span>${m.normalDays} × ${money(state.dailyRate)} €</span></div>
-    <div class="summary-line"><span>Европейских дней</span><span>${m.euroDaysCount} × ${money(state.euroRate)} €</span></div>
+    <div class="summary-line"><span>${state.mode === 'liniya' ? 'Дней на линии' : 'Обычных дней'}</span><span>${m.normalDays} × ${money(state.dailyRate)} €</span></div>
+    <div class="summary-line"><span>${state.mode === 'liniya' ? 'Курсовых дней' : 'Европейских дней'}</span><span>${m.euroDaysCount} × ${money(state.euroRate)} €</span></div>
     <div class="summary-line"><span>За дни</span><span class="positive">${money(m.daysMoney)} €</span></div>
     <div class="summary-line"><span>ЦМР</span><span class="positive">${money(m.cmrMoney)} €</span></div>
     <div class="summary-line"><span>С предыдущего периода</span><span class="positive">${money(state.prevBalance||0)} €</span></div>
@@ -562,7 +565,7 @@ function render() {
     const tag = document.createElement('div');
     tag.className = 'nw-tag';
     tag.style.borderLeftColor = '#facc15';
-    tag.innerHTML = `${formatDate(d)} (евро) <button data-date="${d}">×</button>`;
+    tag.innerHTML = `${formatDate(d)} (${state.mode === 'liniya' ? 'курс' : 'евро'}) <button data-date="${d}">×</button>`;
     euroCont.appendChild(tag);
   });
   euroCont.querySelectorAll('button').forEach(btn => {
@@ -796,7 +799,7 @@ function generateReport(st = state, m = null) {
     <div class="info-line"><strong>Период:</strong> ${formatDate(st.startDate)} — ${periodEnd}</div>
     <div class="info-line"><strong>Одометр:</strong> ${st.odometerStart || '—'} → ${st.odometerEnd || '—'} ${m.km !== null ? '(' + m.km + ' км)' : ''}</div>
     <div class="info-line"><strong>Ставка за день:</strong> ${money(st.dailyRate)} €</div>
-    <div class="info-line"><strong>Европейская ставка:</strong> ${money(st.euroRate)} €</div>
+    <div class="info-line"><strong>${st.mode === 'liniya' ? 'Курсовая ставка' : 'Европейская ставка'}:</strong> ${money(st.euroRate)} €</div>
     ${st.prevBalance ? `<div class="info-line"><strong>Остаток с предыдущего периода:</strong> ${money(st.prevBalance)} €</div>` : ''}
     <div class="info-line"><strong>Календарных дней:</strong> ${m.days.calendar}</div>
     <div class="info-line"><strong>Нерабочих дней:</strong> ${m.days.nonWorking} ${nwHtml ? '(' + nwHtml + ')' : ''}</div>
@@ -805,8 +808,8 @@ function generateReport(st = state, m = null) {
 
   <div class="section">
     <h2>Начисления</h2>
-    <div class="info-line">Обычные дни (${m.normalDays} × ${money(st.dailyRate)} €): <strong>${money(m.normalDays * (st.dailyRate||0))} €</strong></div>
-    <div class="info-line">Европейские дни (${m.euroDaysCount} × ${money(st.euroRate)} €): <strong>${money(m.euroDaysCount * (st.euroRate||0))} €</strong></div>
+    <div class="info-line">${st.mode === 'liniya' ? 'Дни на линии' : 'Обычные дни'} (${m.normalDays} × ${money(st.dailyRate)} €): <strong>${money(m.normalDays * (st.dailyRate||0))} €</strong></div>
+    <div class="info-line">${st.mode === 'liniya' ? 'Курсовые дни' : 'Европейские дни'} (${m.euroDaysCount} × ${money(st.euroRate)} €): <strong>${money(m.euroDaysCount * (st.euroRate||0))} €</strong></div>
     <div class="info-line">Итого за дни: <strong>${money(m.daysMoney)} €</strong></div>
     <div class="info-line">ЦМР по 30 € × ${st.cmr30 || 0}: <strong>${money((st.cmr30||0)*30)} €</strong></div>
     <div class="info-line">ЦМР по 10 € × ${st.cmr10 || 0}: <strong>${money((st.cmr10||0)*10)} €</strong></div>
