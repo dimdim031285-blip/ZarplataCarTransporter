@@ -154,6 +154,11 @@
 <body>
 <h1>Зарплата Car Transporter</h1>
 
+<div class="tabs" style="margin-bottom:8px;">
+  <button id="modeKursy" class="active">Курсы</button>
+  <button id="modeLiniya" class="secondary">Линия</button>
+</div>
+
 <div class="tabs">
   <button id="tabActive" class="active">Активный период</button>
   <button id="tabClosed" class="secondary">Закрытые периоды</button>
@@ -280,6 +285,7 @@ function defaultActive() {
     trailer: '',
     dailyRate: 90,
     euroRate: 120,
+    mode: 'kursy', // 'kursy' or 'liniya'
     prevBalance: 0,
     nonWorkingDays: [],
     euroDays: [],
@@ -333,6 +339,45 @@ function todayUserFormat() {
   return `${d}.${m}.${y}`;
 }
 
+function updateModeUI() {
+  const mode = state.mode || 'kursy';
+  document.getElementById('modeKursy').className = mode === 'kursy' ? 'active' : 'secondary';
+  document.getElementById('modeLiniya').className = mode === 'liniya' ? 'active' : 'secondary';
+  const euroBtn = document.getElementById('addEuroDay');
+  const labels = document.querySelectorAll('#activeView label');
+  if (mode === 'kursy') {
+    euroBtn.textContent = '+ Европейский день';
+    labels[4].textContent = 'Ставка за рабочий день (€)';
+    labels[5].textContent = 'Европейская ставка (€)';
+  } else {
+    euroBtn.textContent = '+ Курсовой день';
+    labels[4].textContent = 'Ставка на линии (€)';
+    labels[5].textContent = 'Курсовая ставка (€)';
+  }
+}
+
+document.getElementById('modeKursy').onclick = () => {
+  if (!confirm('Переключить в режим «Курсы»?')) return;
+  state.mode = 'kursy';
+  if (!state.dailyRate || state.dailyRate === 120) state.dailyRate = 90;
+  if (!state.euroRate || state.euroRate === 90) state.euroRate = 120;
+  applyToForm();
+  updateModeUI();
+  save();
+  render();
+};
+
+document.getElementById('modeLiniya').onclick = () => {
+  if (!confirm('Переключить в режим «Линия»?')) return;
+  state.mode = 'liniya';
+  if (!state.dailyRate || state.dailyRate === 90) state.dailyRate = 120;
+  if (!state.euroRate || state.euroRate === 120) state.euroRate = 90;
+  applyToForm();
+  updateModeUI();
+  save();
+  render();
+};
+
 function load() {
   const s = localStorage.getItem(STORAGE_KEY);
   if (s) {
@@ -346,6 +391,7 @@ function load() {
   }
   state = data.active;
   applyToForm();
+  updateModeUI();
   render();
 }
 
@@ -1030,6 +1076,7 @@ document.getElementById('addDeduction').onclick = () => {
 };
 
 document.getElementById('exportBtn').onclick = () => {
+  if (!confirm('Экспортировать данные в файл?')) return;
   const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
   const a = document.createElement('a');
   a.href = URL.createObjectURL(blob);
@@ -1039,6 +1086,7 @@ document.getElementById('exportBtn').onclick = () => {
 };
 
 document.getElementById('importBtn').onclick = () => {
+  if (!confirm('Импортировать данные из файла? Текущие данные будут заменены.')) return;
   const input = document.createElement('input');
   input.type = 'file';
   input.accept = '.json';
@@ -1069,6 +1117,7 @@ document.getElementById('importBtn').onclick = () => {
 };
 
 document.getElementById('restoreBtn').onclick = () => {
+  if (!confirm('Открыть список резервных копий для восстановления?')) return;
   const backups = JSON.parse(localStorage.getItem('salary_backups') || '[]');
   if (backups.length === 0) {
     alert('Резервных копий пока нет');
@@ -1094,11 +1143,10 @@ document.getElementById('restoreBtn').onclick = () => {
 };
 
 document.getElementById('resetBtn').onclick = () => {
-  if (confirm('Точно сбросить все данные текущего периода?')) {
-    data.active = defaultActive();
-    state = data.active;
-    save(); applyToForm(); render();
-  }
+  if (!confirm('Точно сбросить все данные текущего периода? Это действие нельзя отменить.')) return;
+  data.active = defaultActive();
+  state = data.active;
+  save(); applyToForm(); render();
 };
 
 document.getElementById('closePeriodBtn').onclick = () => {
